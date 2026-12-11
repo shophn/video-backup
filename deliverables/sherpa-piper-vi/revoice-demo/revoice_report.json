@@ -1,0 +1,124 @@
+{
+ "pass": true,
+ "video": "/home/user/video-backup/deliverables/srt-whiteboard-animation/bau-troi-xanh_whiteboard_16x9.mp4",
+ "out": "out/bau-troi-xanh_16x9_giong-VAIS1000.mp4",
+ "checks": [
+  {
+   "name": "Hình giữ nguyên từng bit (không render lại)",
+   "ok": true,
+   "detail": "md5 luồng video trùng"
+  },
+  {
+   "name": "Thời lượng giữ nguyên",
+   "ok": true,
+   "detail": "38.909 s / gốc 38.909 s"
+  },
+  {
+   "name": "Loudness -14.0 ±1 LU, peak ≤ -1",
+   "ok": true,
+   "detail": "-13.9 LUFS · -3.0 dBFS"
+  },
+  {
+   "name": "Không câu nào lấn sang câu sau",
+   "ok": true,
+   "detail": "0 câu lấn"
+  },
+  {
+   "name": "Tăng tốc ≤ 1.12x",
+   "ok": true,
+   "detail": "2 câu được tăng tốc, tối đa 1.003x"
+  }
+ ],
+ "lines": [
+  {
+   "i": 1,
+   "start": 0.0,
+   "old_dur": 1.478,
+   "new_dur": 1.474,
+   "tempo": 1.0,
+   "end": 1.474,
+   "overlap_next_s": 0.0
+  },
+  {
+   "i": 2,
+   "start": 1.858,
+   "old_dur": 1.236,
+   "new_dur": 1.324,
+   "tempo": 1.0,
+   "end": 3.182,
+   "overlap_next_s": 0.0
+  },
+  {
+   "i": 3,
+   "start": 3.414,
+   "old_dur": 4.985,
+   "new_dur": 5.201,
+   "tempo": 1.003,
+   "end": 8.595,
+   "overlap_next_s": 0.0
+  },
+  {
+   "i": 4,
+   "start": 8.719,
+   "old_dur": 2.334,
+   "new_dur": 2.188,
+   "tempo": 1.0,
+   "end": 10.907,
+   "overlap_next_s": 0.0
+  },
+  {
+   "i": 5,
+   "start": 11.753,
+   "old_dur": 3.814,
+   "new_dur": 3.46,
+   "tempo": 1.0,
+   "end": 15.213,
+   "overlap_next_s": 0.0
+  },
+  {
+   "i": 6,
+   "start": 15.887,
+   "old_dur": 3.956,
+   "new_dur": 3.727,
+   "tempo": 1.0,
+   "end": 19.614,
+   "overlap_next_s": 0.0
+  },
+  {
+   "i": 7,
+   "start": 20.163,
+   "old_dur": 1.966,
+   "new_dur": 1.985,
+   "tempo": 1.0,
+   "end": 22.148,
+   "overlap_next_s": 0.0
+  },
+  {
+   "i": 8,
+   "start": 22.449,
+   "old_dur": 2.982,
+   "new_dur": 2.694,
+   "tempo": 1.0,
+   "end": 25.143,
+   "overlap_next_s": 0.0
+  },
+  {
+   "i": 9,
+   "start": 26.131,
+   "old_dur": 5.719,
+   "new_dur": 5.689,
+   "tempo": 1.0,
+   "end": 31.82,
+   "overlap_next_s": 0.0
+  },
+  {
+   "i": 10,
+   "start": 32.17,
+   "old_dur": 6.439,
+   "new_dur": 6.629,
+   "tempo": 1.002,
+   "end": 38.784,
+   "overlap_next_s": 0.0
+  }
+ ]
+}

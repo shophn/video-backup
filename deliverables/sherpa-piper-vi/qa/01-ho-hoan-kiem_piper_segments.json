@@ -1,0 +1,220 @@
+[
+ {
+  "i": 1,
+  "voice": "VAIS-1000",
+  "para": 1,
+  "text": "Ngày xưa, khi giặc Minh đô hộ nước ta, ở vùng Lam Sơn có một người tên là Lê Lợi dựng cờ khởi nghĩa.",
+  "tts_text": "Ngày xưa, khi giặc Minh đô hộ nước ta, ở vùng Lam Sơn có một người tên là Lê Lợi dựng cờ khởi nghĩa.",
+  "gap_before": 0.0,
+  "start": 0.0,
+  "end": 5.074,
+  "wav": "segments/0001.wav",
+  "sylls_per_s": 4.73,
+  "peak": 0.7728,
+  "max_internal_silence_s": 0.04,
+  "asr_similarity": 0.833,
+  "asr_heard": "Ngay xưa, khi giặt mình đâu hộ nước ta ở vùng Lam Sơn có một người tên là Lê Lợi Dựng cờ khởi nghĩa.",
+  "asr_confirm": {
+   "model": "medium",
+   "similarity": 0.833,
+   "heard": "Ngay xưa, khi giặt mình đâu hộ nước ta ở vùng Lam Sơn có một người tên là Lê Lợi Dựng cờ khởi nghĩa."
+  },
+  "qa_flags": []
+ },
+ {
+  "i": 2,
+  "voice": "VAIS-1000",
+  "para": 1,
+  "text": "Thuở đầu, nghĩa quân còn yếu, nhiều lần bị giặc đánh cho tan tác.",
+  "tts_text": "Thuở đầu, nghĩa quân còn yếu, nhiều lần bị giặc đánh cho tan tác.",
+  "gap_before": 0.32,
+  "start": 5.394,
+  "end": 8.401,
+  "wav": "segments/0002.wav",
+  "sylls_per_s": 4.66,
+  "peak": 0.7863,
+  "max_internal_silence_s": 0.04,
+  "asr_similarity": 0.857,
+  "asr_heard": "Thở đầu nghĩa quân còn yếu nhiều lần bị sạch đánh cho tan tác.",
+  "asr_confirm": {
+   "model": "medium",
+   "similarity": 0.786,
+   "heard": "Thở đầu nghĩa quân còn yếu nhiều lần bị giặt đánh cho tàn tác."
+  },
+  "qa_flags": [],
+  "regenerated": 1
+ },
+ {
+  "i": 3,
+  "voice": "VAIS-1000",
+  "para": 2,
+  "text": "Một hôm, người đánh cá tên Lê Thận kéo lưới được một lưỡi gươm sáng loáng.",
+  "tts_text": "Một hôm, người đánh cá tên Lê Thận kéo lưới được một lưỡi gươm sáng loáng.",
+  "gap_before": 0.7,
+  "start": 9.101,
+  "end": 12.676,
+  "wav": "segments/0003.wav",
+  "sylls_per_s": 4.47,
+  "peak": 0.8676,
+  "max_internal_silence_s": 0.04,
+  "asr_similarity": 0.75,
+  "asr_heard": "Một hôm, người đánh cá Tây Lê Thần Kéo lưới được một lưỡi gương sáng vắng.",
+  "asr_confirm": {
+   "model": "medium",
+   "similarity": 0.688,
+   "heard": "Một hùng, người đánh cá tầy lên thận kéo lưới được một lưỡi gương sáng láng."
+  },
+  "qa_flags": [
+   "asr_0.75"
+  ],
+  "regenerated": 2
+ },
+ {
+  "i": 4,
+  "voice": "VAIS-1000",
+  "para": 2,
+  "text": "Ít lâu sau, Lê Lợi lại nhặt được chuôi gươm nạm ngọc trên ngọn cây đa.",
+  "tts_text": "Ít lâu sau, Lê Lợi lại nhặt được chuôi gươm nạm ngọc trên ngọn cây đa.",
+  "gap_before": 0.32,
+  "start": 12.996,
+  "end": 16.584,
+  "wav": "segments/0004.wav",
+  "sylls_per_s": 4.46,
+  "peak": 0.7737,
+  "max_internal_silence_s": 0.02,
+  "asr_similarity": 0.75,
+  "asr_heard": "ít lâu sau lấy lợi lại nhặt được chuối gương nạm nọc trên ngọn cây đa.",
+  "asr_confirm": {
+   "model": "medium",
+   "similarity": 0.75,
+   "heard": "Ít lâu sau, Lê Lợi Lại Nhật được chuối cơm nạm Ngọc Trênh Ngọn Cây Đa."
+  },
+  "qa_flags": [
+   "asr_0.75"
+  ],
+  "regenerated": 2
+ },
+ {
+  "i": 5,
+  "voice": "VAIS-1000",
+  "para": 2,
+  "text": "Tra gươm vào chuôi, vừa như in.",
+  "tts_text": "Tra gươm vào chuôi, vừa như in.",
+  "gap_before": 0.32,
+  "start": 16.904,
+  "end": 18.402,
+  "wav": "segments/0005.wav",
+  "sylls_per_s": 4.67,
+  "peak": 0.7602,
+  "max_internal_silence_s": 0.04,
+  "asr_similarity": 0.462,
+  "asr_heard": "Cha cơm vào chuỗi vừa nhịn",
+  "asr_confirm": {
+   "model": "medium",
+   "similarity": 0.462,
+   "heard": "Cha cơm vào chuỗi vừa nhịn"
+  },
+  "qa_flags": [
+   "asr_0.462"
+  ],
+  "regenerated": 2
+ },
+ {
+  "i": 6,
+  "voice": "VAIS-1000",
+  "para": 2,
+  "text": "Từ đó, nghĩa quân đánh đâu thắng đó.",
+  "tts_text": "Từ đó, nghĩa quân đánh đâu thắng đó.",
+  "gap_before": 0.32,
+  "start": 18.722,
+  "end": 20.649,
+  "wav": "segments/0006.wav",
+  "sylls_per_s": 4.15,
+  "peak": 0.534,
+  "max_internal_silence_s": 0.02,
+  "asr_similarity": 0.625,
+  "asr_heard": "Từ đó, nhĩa quần đánh râu thắng đó.",
+  "asr_confirm": {
+   "model": "medium",
+   "similarity": 0.5,
+   "heard": "Từ đó, Nhĩa Quỳnh đánh râu thẳng đó."
+  },
+  "qa_flags": [
+   "asr_0.625"
+  ],
+  "regenerated": 2
+ },
+ {
+  "i": 7,
+  "voice": "VAIS-1000",
+  "para": 3,
+  "text": "Mười năm sau, giặc tan, đất nước thanh bình.",
+  "tts_text": "Mười năm sau, giặc tan, đất nước thanh bình.",
+  "gap_before": 0.7,
+  "start": 21.349,
+  "end": 23.52,
+  "wav": "segments/0007.wav",
+  "sylls_per_s": 4.15,
+  "peak": 0.8121,
+  "max_internal_silence_s": 0.06,
+  "asr_similarity": 0.889,
+  "asr_heard": "Mười năm sau giặt tan đất nước Thanh Bình.",
+  "asr_confirm": {
+   "model": "medium",
+   "similarity": 0.889,
+   "heard": "Mười năm sau giặt tan đất nước Thanh Bình."
+  },
+  "qa_flags": []
+ },
+ {
+  "i": 8,
+  "voice": "VAIS-1000",
+  "para": 3,
+  "text": "Một buổi sáng, nhà vua ngự thuyền trên hồ Tả Vọng.",
+  "tts_text": "Một buổi sáng, nhà vua ngự thuyền trên hồ Tả Vọng.",
+  "gap_before": 0.32,
+  "start": 23.84,
+  "end": 26.301,
+  "wav": "segments/0008.wav",
+  "sylls_per_s": 4.47,
+  "peak": 0.7698,
+  "max_internal_silence_s": 0.02,
+  "asr_similarity": 0.909,
+  "asr_heard": "Một buổi sáng nhà vô ngự thuyền trên hồ tả vọng.",
+  "qa_flags": []
+ },
+ {
+  "i": 9,
+  "voice": "VAIS-1000",
+  "para": 3,
+  "text": "Bỗng một con rùa vàng nhô lên, nói: \"Bệ hạ hãy hoàn gươm lại cho Long Quân!\".",
+  "tts_text": "Bỗng một con rùa vàng nhô lên, nói: \"Bệ hạ hãy hoàn gươm lại cho Long Quân!\".",
+  "gap_before": 0.32,
+  "start": 26.621,
+  "end": 30.29,
+  "wav": "segments/0009.wav",
+  "sylls_per_s": 4.63,
+  "peak": 0.7892,
+  "max_internal_silence_s": 0.04,
+  "asr_similarity": 0.824,
+  "asr_heard": "Bóng một con dùa vàng nhô lên nói, bệ hạ hãy hoàn gương lại cho lòng quân.",
+  "qa_flags": []
+ },
+ {
+  "i": 10,
+  "voice": "VAIS-1000",
+  "para": 3,
+  "text": "Từ ấy, hồ mang tên hồ Hoàn Kiếm.",
+  "tts_text": "Từ ấy, hồ mang tên hồ Hoàn Kiếm.",
+  "gap_before": 0.32,
+  "start": 30.61,
+  "end": 32.63,
+  "wav": "segments/0010.wav",
+  "sylls_per_s": 3.96,
+  "peak": 0.6385,
+  "max_internal_silence_s": 0.0,
+  "asr_similarity": 0.875,
+  "asr_heard": "Từ ấy, khổ mang tên hồ hoàn kiếm.",
+  "qa_flags": []
+ }
+]

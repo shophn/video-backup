@@ -1,0 +1,17 @@
+{
+  "_comment": "Từ điển phát âm: khóa = cách viết trong kịch bản, giá trị = cách đọc. Chỉ áp dụng cho văn bản gửi TTS, phụ đề giữ nguyên chữ gốc. Thêm từ riêng của dự án bằng --lexicon du-an.json.",
+  "YouTube": "Diu-túp",
+  "TikTok": "Tích-tóc",
+  "Facebook": "Phây-búc",
+  "Google": "Gu-gồ",
+  "Zalo": "Da-lô",
+  "Rent Bike Hanoi": "Ren Bai Hà Nội",
+  "rentbikehanoi.com": "Ren Bai Hà Nội chấm com",
+  "thuexemaynguyentu.com": "thuê xe máy Nguyễn Tú chấm com",
+  "Wi-Fi": "Oai-phai",
+  "online": "onlai",
+  "AI": "Ây-ai",
+  "TP.HCM": "Thành phố Hồ Chí Minh",
+  "TP. HCM": "Thành phố Hồ Chí Minh",
+  "COVID-19": "Cô-vít mười chín"
+}
