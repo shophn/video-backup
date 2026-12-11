@@ -22,7 +22,7 @@
    "key": "f001",
    "row": 2,
    "id": "1",
-   "status": "failed",
+   "status": "review",
    "sheet_status": "",
    "request": {
     "topic": "Sự tích Hồ Gươm: vua Lê Lợi trả gươm thần cho Rùa Vàng",
@@ -45,6 +45,41 @@
      "plan_reused": false,
      "plan_saved": true,
      "note": "lần chạy Film via Claude API đầu tiên; giọng đọc bị gắn cờ 3 câu nên dừng (nay chuyển thành review)"
+    },
+    {
+     "run_id": 48784254630,
+     "run_url": "https://github.com/shophn/video-backup/actions/runs/48784254630",
+     "run_attempt": "1",
+     "at": "2026-12-11T13:46:23Z",
+     "status": "review",
+     "failed_at": null,
+     "stages": {
+      "plan": "success",
+      "voice": "success",
+      "sheet": "success",
+      "scenes": "success",
+      "music": "success",
+      "assemble": "success"
+     },
+     "title": "Sự tích Hồ Gươm",
+     "qa": "PASS",
+     "total_s": 55.15,
+     "artifact": "f001-Su-tich-Ho-Guom",
+     "voice_review": [
+      {
+       "i": 15,
+       "text": "Bà mỉm cười, xoa đầu cháu.",
+       "flags": [
+        "asr_0.667"
+       ]
+      }
+     ],
+     "model": "claude-opus-5-5",
+     "input_tokens": 4004,
+     "output_tokens": 5167,
+     "cost_usd": 0.1194,
+     "plan_reused": true,
+     "plan_saved": true
     }
    ]
   },
@@ -70,6 +105,33 @@
      "plan_reused": true,
      "plan_saved": true,
      "note": "bản sao kịch bản f001 để thử hai phim song song, không gọi API"
+    },
+    {
+     "run_id": 48784254630,
+     "run_url": "https://github.com/shophn/video-backup/actions/runs/48784254630",
+     "run_attempt": "1",
+     "at": "2026-12-11T13:31:14Z",
+     "status": "failed",
+     "failed_at": "voice",
+     "stages": {
+      "plan": "success",
+      "voice": "failure",
+      "sheet": "success",
+      "scenes": "success",
+      "music": "skipped",
+      "assemble": "skipped"
+     },
+     "title": "Sự tích Hồ Gươm",
+     "qa": null,
+     "total_s": null,
+     "artifact": null,
+     "voice_review": [],
+     "model": "claude-opus-5-5",
+     "input_tokens": 4004,
+     "output_tokens": 5167,
+     "cost_usd": 0.1194,
+     "plan_reused": true,
+     "plan_saved": true
     }
    ]
   }

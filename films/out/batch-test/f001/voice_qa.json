@@ -1,0 +1,97 @@
+{
+ "pass": false,
+ "duration_s": 50.351042,
+ "segments": 16,
+ "voices": [
+  "Ngọc Linh",
+  "Thanh Bình",
+  "Thiền Tâm Đức",
+  "Trúc Ly"
+ ],
+ "lufs": -16.0,
+ "true_peak_db": -1.5,
+ "target_lufs": -16.0,
+ "synth_s": 23.8,
+ "rtf": 0.473,
+ "precision": "int8",
+ "cache_hits": 0,
+ "asr": "small",
+ "asr_mean": 0.851,
+ "checks": [
+  {
+   "name": "Đủ đoạn, không đoạn rỗng",
+   "ok": true,
+   "detail": "16 đoạn"
+  },
+  {
+   "name": "Thời lượng khớp timeline",
+   "ok": true,
+   "detail": "ffprobe 50.351042 s / timeline 50.351 s"
+  },
+  {
+   "name": "Loudness đúng mục tiêu ±1 LU",
+   "ok": true,
+   "detail": "-16.0 LUFS"
+  },
+  {
+   "name": "True peak ≤ -1 dBFS",
+   "ok": true,
+   "detail": "-1.5 dBFS"
+  },
+  {
+   "name": "Không đoạn bị gắn cờ",
+   "ok": false,
+   "detail": "1 đoạn cần nghe lại"
+  },
+  {
+   "name": "Giấy phép: không dùng giọng phi thương mại (v2 pack)",
+   "ok": true,
+   "detail": "vieneu-3.8.7-v3turbo|int8"
+  }
+ ],
+ "issues": [
+  {
+   "i": 15,
+   "text": "Bà mỉm cười, xoa đầu cháu.",
+   "flags": [
+    "asr_0.667"
+   ]
+  }
+ ],
+ "first_pass_flags": [
+  {
+   "i": 4,
+   "text": "Ngày xưa, giặc Minh sang cướp nước ta.",
+   "flags": [
+    "asr_0.625"
+   ]
+  },
+  {
+   "i": 6,
+   "text": "Đức Long Quân cho nghĩa quân mượn một thanh gươm thần.",
+   "flags": [
+    "asr_0.636"
+   ]
+  },
+  {
+   "i": 7,
+   "text": "Nhờ gươm thần, nghĩa quân đánh đâu thắng đó, đuổi sạch giặc về nước.",
+   "flags": [
+    "asr_0.714"
+   ]
+  },
+  {
+   "i": 15,
+   "text": "Bà mỉm cười, xoa đầu cháu.",
+   "flags": [
+    "asr_0.5"
+   ]
+  }
+ ],
+ "regenerated": [
+  4,
+  6,
+  7,
+  15
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "key": "f002",
+ "status": "failed",
+ "failed_at": "voice",
+ "stages": {
+  "plan": "success",
+  "voice": "failure",
+  "sheet": "success",
+  "scenes": "success",
+  "music": "skipped",
+  "assemble": "skipped"
+ },
+ "title": "Sự tích Hồ Gươm",
+ "qa": null,
+ "voice_review": [],
+ "total_s": null,
+ "artifact": null,
+ "usage": {
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "served_by": "claude-opus-5-5",
+  "request_id": null,
+  "stop_reason": "end_turn",
+  "input_tokens": 4004,
+  "output_tokens": 5167,
+  "est_cost_usd": 0.1194,
+  "note": "estimate at list prices; output tokens include thinking",
+  "plan_reused": true,
+  "words": 185,
+  "paragraphs": 5,
+  "pictures": 4,
+  "est_voice_s": 52.9
+ },
+ "plan_reused": true,
+ "run_id": 48784254630,
+ "run_attempt": "1",
+ "run_url": "https://github.com/shophn/video-backup/actions/runs/48784254630",
+ "finished_at": "2026-12-11T13:31:14Z"
+}

@@ -8,9 +8,9 @@
  "output_tokens": 5167,
  "est_cost_usd": 0.1194,
  "note": "estimate at list prices; output tokens include thinking",
+ "plan_reused": true,
  "words": 185,
  "paragraphs": 5,
  "pictures": 4,
- "est_voice_s": 52.9,
- "plan_reused": true
+ "est_voice_s": 52.9
 }

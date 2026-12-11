@@ -1,0 +1,9 @@
+{
+ "topic": "Sự tích Hồ Gươm (bản sao để thử hai phim chạy song song)",
+ "seconds": 60,
+ "style": "comic-history",
+ "model": "claude-opus-5-5",
+ "notes": "Lô chạy thử: cùng kịch bản với f001",
+ "key": "f002",
+ "queue": "batch-test"
+}
