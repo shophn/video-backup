@@ -15,7 +15,9 @@ if command -v uv >/dev/null; then PIP="uv pip install -q --python $PY"; else PIP
 $PIP "vieneu==3.8.7" "faster-whisper==1.2.1" "av<19"
 "$PY" -c "import vieneu, faster_whisper; print('vieneu-tts: packages ok')"
 if [ "${1:-}" = "models" ]; then
-  VNTTS_ONLINE=1 "$PY" -I -c "from vieneu import Vieneu; Vieneu(mode='v3turbo', precision='int8'); from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8'); WhisperModel('medium', device='cpu', compute_type='int8'); print('vieneu-tts: models cached')"
+  # the precision vntts picks with --precision auto: int8 on CPUs with VNNI, fp32 on the others (e.g. AMD EPYC 7763)
+  P=fp32; grep -qE 'avx512_vnni|avx_vnni' /proc/cpuinfo 2>/dev/null && P=int8
+  VNTTS_ONLINE=1 "$PY" -I -c "from vieneu import Vieneu; Vieneu(mode='v3turbo', precision='$P'); from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8'); WhisperModel('medium', device='cpu', compute_type='int8'); print('vieneu-tts: models cached ($P)')"
 fi
 if [ "${1:-}" = "--piper" ]; then
   $PIP "sherpa-onnx==2.0.4"
