@@ -178,6 +178,13 @@ t("T9-04", "9", "Render", "Blender 5.3.1 bpy Cycles CPU + OIDN", "https://pypi.o
   "INSTALL", "PASS", ".github/workflows/shorts-3d-blender.yml",
   "run 48851634097: 17,0–45,5 s/khung (720×1280, 16 spp, 4 vCPU); RAM đỉnh 3.797.244–4.226.660 kB; 19 job, 661 phút máy, 54 phút 39 giây",
   "Dùng cho phim 3D tiếp theo; shorts-3d.yml giữ làm dự phòng")
+t("T10-01", "10", "Thoại", "voice-director (vdir.py, repo riêng ai-film-production-studio)", "-", "a429064", "của studio", "Có", "INSTALL", "PASS",
+  "voice-director/ trong repo riêng", "Việt 60 s 20 câu 4 vai QA 7/7; Anh 20 s 3 vai QA 7/7", "Phân vai theo series, cảm xúc, cache, khẩu hình, mix")
+t("T10-02", "10", "Thoại Anh", "QwenLM/Qwen3-TTS 1.7B CustomVoice", "https://github.com/QwenLM/Qwen3-TTS", "022e286 / 0c0e305", "Apache-2.0",
+  "Có", "INSTALL", "PASS", "~/.local/share/qwen3-tts (ngoài Git)", "RTF 9,8 lượt đầu; RSS 5.084.444 kB; nhận dạng lời 0,975",
+  "Chậm trên CPU; không có tiếng Việt")
+t("T10-03", "10", "Thoại", "rubykachu/agent-real-talk", "https://github.com/rubykachu/agent-real-talk", "f474d00", "Không có giấy phép", "Không rõ",
+  "DOC-ONLY", "-", "-", "-", "Chỉ tham khảo ý tưởng kiến trúc")
 
 SK = [
  dict(skill="film-studio", kind="Điều phối", source="repo skills/film-studio + DirectorSKILL c65ae0d (MIT)",
@@ -208,6 +215,10 @@ SK = [
 ]
 
 BM = [
+ dict(tool="voice-director (VieNeu)", job="'Món mầm đá' 20 câu 4 vai, không cache, có mix và khẩu hình", out_s=58.9, wall_s=54.7, cpu=None, ram_mb=872,
+      evidence="RTF tổng hợp 0,56; RSS 893.388 kB; runs/CP05-voice-director (repo riêng)"),
+ dict(tool="voice-director (Qwen3-TTS 1.7B)", job="'The Lantern' 5 câu 3 vai, lượt đầu", out_s=23.93, wall_s=239.9, cpu=None, ram_mb=4965,
+      evidence="RTF 9,797; RSS 5.084.444 kB"),
  dict(tool="Blender Cycles (Shorts A/B)", job="XB-001 1306 khung 720×1280 16 spp, 18 máy GitHub 4 vCPU", out_s=43.533, wall_s=3366, cpu=384, ram_mb=4119,
       evidence="run 48839021514: 628 phút máy; 15,7–34,8 s/khung; RAM đỉnh 4.217.604 kB"),
  dict(tool="three.js cine3d (Shorts cũ)", job="XB-001 cả phim (kịch bản, giọng, nhạc, render, ghép)", out_s=43.533, wall_s=1252, cpu=None, ram_mb=None,

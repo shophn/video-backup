@@ -71,3 +71,8 @@ Chỉ dùng tài liệu: DirectorSKILL (đã chép vào film-studio), media-prod
 - Edge TTS (dịch vụ không chính thức).
 - Piper VAIS-1000: chỉ nháp, giấy phép dữ liệu chưa rõ.
 - Lệnh `hyperframes usage`, `share`, `publish` và các skill `/hyperframes` của HeyGen.
+
+## Đạo diễn giọng nói (2026-12-11)
+`voice-director/vdir.py` nằm trong repo riêng `shophn/ai-film-production-studio` (CP05): phân vai theo series, cảm xúc từng câu,
+cache, khẩu hình Rhubarb, nhạc né lời. Tiếng Việt qua skill `vieneu-tts`, tiếng Anh qua Qwen3-TTS 1.7B (Apache-2.0, chậm trên CPU).
+`rubykachu/agent-real-talk` không có giấy phép: chỉ tham khảo ý tưởng.
