@@ -63,6 +63,24 @@ if [ $need = 1 ]; then
   else failed+=(remotion-skills); fi
 fi
 
+# 4. 3D character skills (MIT), pinned commits, audited 2026-12-11 (report: reports/2026-12-11-blender-skills-audit.md).
+#    3d-animator (studioigor): facial animation, lip sync, acting, IK, QA. Never run its fetch_library.py with
+#    --accept-noncommercial (LAFAN1 and Bandai motion data are non-commercial).
+#    blender (MartinRapcan): headless bpy patterns, Blender 5.x API gotchas, calibrated lighting presets.
+AN_SHA=16919e10713107df981f8a45c5ac850de41ebab4
+if [ "$(cat "$DEST/3d-animator/$STAMP" 2>/dev/null)" != "$AN_SHA" ]; then
+  if fetch https://github.com/studioigor/3d-animator-skill.git "$AN_SHA" 3d-animator-skill; then
+    place 3d-animator "$CACHE/3d-animator-skill" "$AN_SHA" || failed+=(3d-animator)
+  else failed+=(3d-animator); fi
+fi
+BL_SHA=ae55304ca63c67cc6bce5c8ad447f8af8dc0e455
+if [ "$(cat "$DEST/blender/$STAMP" 2>/dev/null)" != "$BL_SHA" ]; then
+  if fetch https://github.com/MartinRapcan/blender-claude-skill.git "$BL_SHA" blender-claude-skill; then
+    cp "$CACHE/blender-claude-skill/LICENSE" "$CACHE/blender-claude-skill/blender/LICENSE" 2>/dev/null || true
+    place blender "$CACHE/blender-claude-skill/blender" "$BL_SHA" || failed+=(blender)
+  else failed+=(blender); fi
+fi
+
 if [ ${#failed[@]} -gt 0 ]; then
   echo "film skills: could not install ${failed[*]} (network?); the next session start tries again" >&2
   exit 1
