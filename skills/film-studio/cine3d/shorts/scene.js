@@ -156,7 +156,7 @@ function gesture(T, act, who) {
       ikL: [.11, -.1 + .03 * s(T * 2.1 + 1), .22], poleL: [.6, -1, -.2], curlL: .3, head: [.03 * s(T * 2.6), .06 * s(T * .9), .03 * s(T * 1.7)] });
     case 'point': return AP.merge(base, { ikR: [-.18, .12, .5], poleR: [-.6, -.6, -.3], curlR: .7, spine: [.05, -.1, 0], head: [-.04, -.08, 0] });
     case 'bow': return AP.merge(base, { ikL: [.035, -.04, .21], ikR: [-.035, -.04, .21], poleL: [.5, -1, -.3], poleR: [-.5, -1, -.3], curlL: .55, curlR: .55,
-      spine: [.3 + .03 * s(T * 3), 0, 0], chest: [.08, 0, 0], head: [.2, 0, 0] });
+      spine: [.2 + .03 * s(T * 3), 0, 0], chest: [.05, 0, 0], head: [-.12, 0, 0] });     // bow from the waist, face still up to the lens
     case 'offer': return AP.merge(base, AP.offerR, { spine: [.08, -.06, 0], head: [.06, 0, 0] });
     case 'take': return AP.merge(base, { ikR: [-.08, .02, .42], ikL: [.08, .0, .4], poleR: [-.6, -1, -.2], poleL: [.6, -1, -.2], curlR: .3, curlL: .3, spine: [.1, 0, 0] });
     case 'laugh': return AP.merge(base, { ikL: [.07, -.16, .2], ikR: [-.07, -.16, .2], poleL: [.6, -1, -.2], poleR: [-.6, -1, -.2], curlL: .5, curlR: .5,
