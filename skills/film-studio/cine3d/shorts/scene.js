@@ -218,8 +218,20 @@ function mcu(k, T, dist, u, low = 0, up = 0) {
   if (p) { dir = CAST[p].home.clone().sub(X.home).setY(0).normalize(); }
   else dir = V(Math.sin(X.yaw), 0, Math.cos(X.yaw));
   const side = Math.sign(V(0, 1, 0).cross(dir).z || 1);           // swing toward the camera side (+z)
-  dir.applyAxisAngle(V(0, 1, 0), side * .5).normalize();
-  const pos = X.home.clone().addScaledVector(dir, dist).setY(head.y - .04 - low);
+  // swing further until nobody else stands between the lens and the face (a body is ~0.45 m wide with its arms)
+  const blocked = c => keys.some(o => {
+    if (o === k) return false;
+    const q = CAST[o].home, ax = c.x - X.home.x, az = c.z - X.home.z, L2 = ax * ax + az * az;
+    const t = Math.max(0, Math.min(1, ((q.x - X.home.x) * ax + (q.z - X.home.z) * az) / L2));
+    if (t * Math.sqrt(L2) < .3) return false;                     // beside or behind the subject: not in the way
+    return Math.hypot(q.x - (X.home.x + t * ax), q.z - (X.home.z + t * az)) < .48;
+  });
+  let pos;
+  for (const a of [.5, .7, .9, 1.1, 1.3, 1.5]) {
+    const d = dir.clone().applyAxisAngle(V(0, 1, 0), side * a).normalize();
+    pos = X.home.clone().addScaledVector(d, dist).setY(head.y - .04 - low);
+    if (!blocked(pos)) break;
+  }
   const tgt = head.clone().add(V(0, -.1 + up, 0));
   return { pos: pos.toArray(), target: tgt.toArray(), fov: 30, focus: dist, aper: 3 };
 }
