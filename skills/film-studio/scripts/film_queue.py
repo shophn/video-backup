@@ -208,11 +208,13 @@ def cmd_import(a):
         r, headers = find_table(ws)
         cols = map_headers(headers, dict(x.split("=", 1) for x in a.map))
         rows = sum(1 for row in ws.iter_rows(min_row=r + 1, values_only=True) if any(c is not None for c in row))
-        if "topic" in cols and (best is None or rows > best[3]):
-            best = (n, r, headers, rows, cols)
+        guide = re.search(r"\b(huong dan|guide|readme|help|ghi chu)\b", norm(n))
+        score = (not guide, len(cols), rows)        # the sheet that looks most like a film list
+        if "topic" in cols and rows and (best is None or score > best[5]):
+            best = (n, r, headers, rows, cols, score)
     if not best:
         sys.exit("film_queue: no sheet has a topic column (Chủ đề, Tiêu đề, Tên phim...); use --map topic=<Header>")
-    sheet, hrow, headers, _, cols = best
+    sheet, hrow, headers, _, cols, _ = best
     ws = wb[sheet]
     default_model = MODELS.get(a.model, a.model)
     films, notes, skipped = [], [], []
@@ -226,6 +228,9 @@ def cmd_import(a):
         if not topic:
             if any(c is not None and str(c).strip() for c in row):
                 skipped.append(rnum)
+            continue
+        if "xoa dong nay" in norm(cell("notes")):     # the example row of films/MAU-DANH-SACH-PHIM.xlsx
+            notes.append(f"dòng {rnum}: dòng ví dụ của file mẫu, bỏ qua")
             continue
         sec, note = parse_seconds(cell("seconds"), sec_unit)
         if note:

@@ -3,7 +3,18 @@
 Mỗi phim: Claude API viết kịch bản (một lần gọi), máy miễn phí của GitHub đọc giọng, vẽ ảnh, tạo nhạc, ghép và QA.
 Không dùng quota Claude Code. Chi phí duy nhất là tiền Claude API, nằm trong ngân sách chủ repo duyệt.
 
-## Các bước
+## Dùng nhanh (trên điện thoại, gõ trong phiên Claude Code)
+
+| Câu lệnh | Claude làm gì |
+|---|---|
+| Gửi file Excel + "Làm phim theo file này" | Đọc file, báo số phim, tổng phút, chi phí API ước tính; bạn duyệt số tiền một lần là chạy |
+| "Báo cáo phim" | Bảng tiến độ: phim xong, phim lỗi, chi phí đã dùng, chỗ tải phim |
+| "Dừng làm phim" / "Chạy tiếp" | Dừng sau lô đang chạy / chạy tiếp từ phim chưa làm |
+| "Xuất Excel kết quả" | File Excel mới có trạng thái, tiêu đề, QA, link từng phim |
+
+File Excel chỉ cần cột **Chủ đề** (nên có **Thời lượng**). Mẫu: `films/MAU-DANH-SACH-PHIM.xlsx`.
+
+## Chi tiết các bước (Claude tự làm)
 
 1. **Nhập danh sách** (Claude Code làm khi bạn gửi file Excel vào phiên):
    `python3 skills/film-studio/scripts/film_queue.py import danh-sach.xlsx films/queue/<tên>.json`

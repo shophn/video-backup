@@ -108,6 +108,7 @@ jobs:
             "$(grep -m1 '^queue=' "$GITHUB_OUTPUT" | cut -d= -f2-)" | tee -a "$GITHUB_STEP_SUMMARY" || true
 
   film:
+    name: ${{ matrix.film.key }}
     needs: pick
     if: needs.pick.outputs.films != '[]' && needs.pick.outputs.films != ''
     strategy:
