@@ -15,6 +15,16 @@ import argparse, json, os, shutil, sys
 VOICES = {"narrator": "Thiện Minh", "chua": "Thiền Tâm Đức", "quynh": "Hải Đăng"}
 NAMES = {"narrator": "", "chua": "Chúa", "quynh": "Quỳnh"}
 SHOT_OF = {"chua": "chuaMCU", "quynh": "quynhMCU", "narrator": "tray"}
+STORY = None
+
+
+def load_story(path):
+    """Another story pack (stories/<name>/story.json): voices, names, shots and sound cues."""
+    global VOICES, NAMES, SHOT_OF, STORY
+    if not path:
+        return
+    STORY = json.load(open(os.path.join(path, "story.json"), encoding="utf-8"))
+    VOICES, NAMES, SHOT_OF = STORY["voices"], STORY["names"], STORY["shot_of"]
 
 
 def cmd_lines(a):
@@ -115,7 +125,10 @@ def cmd_timeline(a):
 
     # —— sound cues for the foley track ——
     ev = [{"t": round(turn0 + .05, 3), "kind": "page"}]
-    for L in lines:
+    for L in (lines if STORY else []):
+        if L["action"] in STORY.get("cloth_actions", []):
+            ev.append({"t": round(L["t0"] - .05, 3), "kind": "cloth"})
+    for L in ([] if STORY else lines):
         if L["speaker"] == "chua" and L["action"] == "eat":
             ev.append({"t": round(L["t0"] - .1, 3), "kind": "bowl"})
             t = L["t0"] + .2
@@ -130,6 +143,8 @@ def cmd_timeline(a):
             ev.append({"t": s["t0"], "kind": "sting"})
 
     tl = {"fps": fps, "dur": dur, "style": a.style, "title": sc["title"], "story": sc.get("story", ""),
+          "story_id": STORY["name"] if STORY else "trang-quynh", "poster_cam": STORY.get("poster_cam", "chuaMCU") if STORY else "chuaMCU",
+          "page_kicker": (STORY or {}).get("page", {}).get("kicker", ""), "page_seal": (STORY or {}).get("page", {}).get("seal", ""),
           "page": {"turn0": turn0, "turn1": turn1}, "lines": lines, "shots": shots, "subs": subs, "ev": ev}
     json.dump(tl, open(os.path.join(a.film, "timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"timeline: {dur} s · {len(lines)} câu · {len(shots)} shot · trang sách lật {turn0}–{turn1} s")
@@ -141,11 +156,12 @@ def cmd_timeline(a):
 
 def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("lines"); p.add_argument("script"); p.add_argument("out")
+    p = sub.add_parser("lines"); p.add_argument("script"); p.add_argument("out"); p.add_argument("--story", default="")
     p = sub.add_parser("timeline"); p.add_argument("script"); p.add_argument("voice"); p.add_argument("film")
     p.add_argument("--seconds", type=float, default=15.0); p.add_argument("--fps", type=int, default=24)
-    p.add_argument("--style", default="stylized")
+    p.add_argument("--style", default="stylized"); p.add_argument("--story", default="")
     a = ap.parse_args()
+    load_story(a.story)
     cmd_lines(a) if a.cmd == "lines" else cmd_timeline(a)
 
 

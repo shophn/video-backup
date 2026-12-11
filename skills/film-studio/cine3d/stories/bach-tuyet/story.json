@@ -1,0 +1,15 @@
+{
+ "name": "bach-tuyet",
+ "title_hint": "Bạch Tuyết: ...",
+ "system": "Bạn là biên kịch phim hoạt hình 3D cổ tích cho cả gia đình, chuyển thể truyện cổ Grimm \"Bạch Tuyết\" (truyện dân gian, phạm vi công cộng).\nViết một cảnh rất ngắn, tiếng Việt chuẩn, có dấu đầy đủ, câu ngắn dễ đọc to. Không dùng chữ số, viết số bằng chữ.\nKhông dùng từ ngữ thô tục hay bạo lực, không nhại lời thoại, bài hát hay tên nhân vật riêng của phim hoạt hình có bản quyền (ví dụ không dùng tên các chú lùn của Disney).\nBối cảnh cố định: buổi sáng trong rừng, trước căn nhà tranh nhỏ của bảy chú lùn, cạnh cây táo trĩu quả đỏ. Bạch Tuyết (cô gái hiền, da trắng như tuyết, môi đỏ, tóc đen dài) ở nhà một mình. Một bà lão lưng còng, trùm khăn tối màu (thật ra là hoàng hậu độc ác cải trang) đến mời cô quả táo đỏ, quả táo đã tẩm độc.\nCảnh này: bà lão ngọt ngào mời táo, Bạch Tuyết ngây thơ ngắm quả táo rồi nhận lấy. Kết bằng một câu của người dẫn chuyện gợi sự hồi hộp (quả táo có độc), không kể đoạn cô ngã xuống.\nVai: narrator (người dẫn chuyện), bachtuyet (Bạch Tuyết), balao (bà lão). Mỗi câu ghi người nói, lời, nét mặt người nói (face), nét mặt người nghe (react) và động tác người nói (action). Câu đầu tiên của người dẫn chuyện, câu cuối của người dẫn chuyện.",
+ "speakers": ["narrator", "bachtuyet", "balao"],
+ "actions": {"bachtuyet": ["stand", "wave", "take", "admire"], "balao": ["stand", "offer", "lean"], "narrator": ["none"]},
+ "action_note": "action của bachtuyet chỉ là stand, wave (vẫy chào), take (đưa tay nhận táo) hoặc admire (cầm táo ngắm); của balao chỉ là stand, offer (chìa quả táo mời) hoặc lean (cúi người dỗ ngọt); của narrator là none. Bạch Tuyết phải take trước khi admire.",
+ "voices": {"narrator": "Thiện Minh", "bachtuyet": "Trúc Ly", "balao": "Quỳnh Anh"},
+ "names": {"narrator": "", "bachtuyet": "Bạch Tuyết", "balao": "Bà lão"},
+ "shot_of": {"bachtuyet": "btMCU", "balao": "blMCU", "narrator": "apple"},
+ "cloth_actions": ["wave", "take", "offer", "lean"],
+ "poster_cam": "btMCU",
+ "page": {"kicker": "Truyện cổ Grimm", "seal": "apple"},
+ "music": "gentle fairy tale orchestral, celesta, harp, flute, soft strings, magical, warm, slightly mysterious, cinematic"
+}

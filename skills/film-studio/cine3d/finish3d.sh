@@ -32,7 +32,7 @@ VB=$(python3 -c "print(max(800, int((7*8*1024*0.94)/$DUR - 128)))")
 ( cd "$OUT" && ffmpeg -y -loglevel error -i film.mp4 -c:v libx264 -preset slow -b:v ${VB}k -pass 1 -passlogfile .p -an -f null /dev/null && \
   ffmpeg -y -loglevel error -i film.mp4 -c:v libx264 -preset slow -b:v ${VB}k -pass 2 -passlogfile .p $COLOR -c:a aac -b:a 128k -movflags +faststart film_7mb.mp4 )
 cp "$FILM/subtitles_vi.srt" "$OUT/"
-POSTER_T=$(python3 -c "import json,sys; s=json.load(open(sys.argv[1]))['shots']; x=[v for v in s if v['cam']=='chuaMCU'] or s; print(round((x[0]['t0']+x[0]['t1'])/2,2))" "$FILM/timeline.json")
+POSTER_T=$(python3 -c "import json,sys; t=json.load(open(sys.argv[1])); s=t['shots']; x=[v for v in s if v['cam']==t.get('poster_cam','chuaMCU')] or s; print(round((x[0]['t0']+x[0]['t1'])/2,2))" "$FILM/timeline.json")
 ffmpeg -y -loglevel error -ss "$POSTER_T" -i "$OUT/film.mp4" -frames:v 1 -q:v 2 "$OUT/poster.jpg"
 
 # —— QA ——

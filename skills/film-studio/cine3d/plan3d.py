@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Write a short 3D Trạng Quỳnh scene with the Claude API: one call, JSON out, cost in usage.json.
+"""Write a short 3D scene (Trạng Quỳnh by default, or a story pack given with --story) with the Claude API: one call, JSON out, cost in usage.json.
 
-  plan3d.py OUT_DIR [--brief "..."] [--seconds 15] [--model claude-opus-5-5] [--effort high]
+  plan3d.py OUT_DIR [--brief "..."] [--seconds 15] [--model claude-opus-5-5] [--effort high] [--story stories/NAME]
 
 OUT_DIR/script.json  {title, story, lines[{speaker, text, face, react, action}]}
 OUT_DIR/usage.json   tokens and the estimated cost at list prices
@@ -16,6 +16,9 @@ SPEAKERS = ["narrator", "chua", "quynh"]
 FACES = ["neutral", "impatient", "hungry", "humble", "sly", "savor", "curious", "stunned", "sheepish"]
 ACTIONS = {"chua": ["rest", "eat", "lean"], "quynh": ["stand", "bow", "offer", "lean"], "narrator": ["none"]}
 PRICES = {"claude-opus-5-5": (4.00, 20.00), "claude-sonnet-5-5": (2.00, 10.00), "claude-haiku-5-5": (0.10, 0.50)}
+ACTION_NOTE = ("action của chua chỉ là rest, eat hoặc lean; của quynh chỉ là stand, bow, offer hoặc lean; "
+               "của narrator là none.")
+TITLE_HINT = "Trạng Quỳnh: ..."
 SYLLABLES_PER_SECOND = 3.8      # VieNeu v3 Turbo dialogue, measured 3.9 syllables/s; leaves room for pauses
 
 SYSTEM = """Bạn là biên kịch phim hoạt hình 3D cổ trang Việt Nam cho người lớn, chuyển thể truyện dân gian Trạng Quỳnh.
@@ -47,9 +50,17 @@ def brief(sec, extra):
     syl = int((sec - 3.4) * SYLLABLES_PER_SECOND)
     return (f"Độ dài phim: {sec} giây, trong đó trang sách mở đầu 1,8 giây và khoảng lặng cuối 1 giây.\n"
             f"Tổng số âm tiết được đọc (tất cả các câu cộng lại): khoảng {syl}, không quá {syl + 4}.\n"
-            f"Từ bốn đến sáu câu. Tiêu đề (title) ngắn, dạng 'Trạng Quỳnh: ...'. story: một câu tóm tắt truyện gốc.\n"
-            f"action của chua chỉ là rest, eat hoặc lean; của quynh chỉ là stand, bow, offer hoặc lean; "
-            f"của narrator là none.\n" + (f"Ghi chú của chủ kênh: {extra}\n" if extra else ""))
+            f"Từ bốn đến sáu câu. Tiêu đề (title) ngắn, dạng '{TITLE_HINT}'. story: một câu tóm tắt truyện gốc.\n"
+            f"{ACTION_NOTE}\n" + (f"Ghi chú của chủ kênh: {extra}\n" if extra else ""))
+
+
+def load_story(path):
+    """Another story pack (stories/<name>/story.json): its prompt, roles and actions replace Trạng Quỳnh's."""
+    global SYSTEM, SPEAKERS, FACES, ACTIONS, ACTION_NOTE, TITLE_HINT
+    st = json.load(open(os.path.join(path, "story.json"), encoding="utf-8"))
+    SYSTEM, SPEAKERS, ACTIONS = st["system"], st["speakers"], st["actions"]
+    FACES = st.get("faces", FACES)
+    ACTION_NOTE, TITLE_HINT = st["action_note"], st["title_hint"]
 
 
 def syllables(t):
@@ -97,7 +108,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out"); ap.add_argument("--brief", default=""); ap.add_argument("--seconds", type=float, default=15.0)
     ap.add_argument("--model", default="claude-opus-5-5"); ap.add_argument("--effort", default="high")
+    ap.add_argument("--story", default="", help="story pack directory (default: Trạng Quỳnh)")
     a = ap.parse_args()
+    if a.story:
+        load_story(a.story)
     os.makedirs(a.out, exist_ok=True)
     msg = call(a.model, a.effort, a.seconds, a.brief)
     if msg.stop_reason == "refusal":
