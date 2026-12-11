@@ -64,7 +64,7 @@ jobs:
           key: bl-5.3.1-mpfb-3dd4b20-mh1-${{ hashFiles('skills/film-studio/cine3d/shorts/blender/setup_blender.sh') }}
       - name: Blender, MPFB2, MakeHuman assets (once, then cached)
         run: |
-          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg time >/dev/null
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp"; } && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg time >/dev/null
           PYBL=$(PY313=$(command -v python3.13 || command -v python3) bash "$SH/setup_blender.sh")
           echo "PYBL=$PYBL" >> "$GITHUB_ENV"
       - name: Build the scene once and render a tiny still (fills the Poly Haven cache, checks the stack)
@@ -95,7 +95,7 @@ jobs:
           key: bl-5.3.1-mpfb-3dd4b20-mh1-${{ hashFiles('skills/film-studio/cine3d/shorts/blender/setup_blender.sh') }}
       - name: Stack
         run: |
-          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg time >/dev/null
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp"; } && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg time >/dev/null
           grep -m1 'model name' /proc/cpuinfo; nproc
           PYBL=$(PY313=$(command -v python3.13 || command -v python3) bash "$SH/setup_blender.sh")
           echo "PYBL=$PYBL" >> "$GITHUB_ENV"
