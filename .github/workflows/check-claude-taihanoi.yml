@@ -1,6 +1,6 @@
-name: Check CLAUDE_TAIHANOI
+name: Check Claude API secrets
 
-# Kiểm tra secret CLAUDE_TAIHANOI có gọi được Claude API không.
+# Kiểm tra các secret Claude có gọi được Claude API không.
 # Chỉ in loại khóa, độ dài và mã HTTP; không bao giờ in giá trị khóa.
 on:
   push:
@@ -15,19 +15,25 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        secret: [ANTHROPIC_API_KEY, CLAUDE_TAIHANOI, CLAUDE_API_KEY, CLAUDE_CODE_OAUTH_TOKEN]
     env:
-      RAW_KEY: ${{ secrets.CLAUDE_TAIHANOI }}
+      RAW_KEY: ${{ secrets[matrix.secret] }}
+      NAME: ${{ matrix.secret }}
     steps:
       - name: Check secret
         shell: bash
         run: |
           set -uo pipefail
-          note() { printf '::notice title=%s::%s\n' "$1" "$(printf '%s' "$2" | tr '\r\n' '  ' | sed 's/%/%25/g')"; }
-          fail() { printf '::error title=%s::%s\n' "$1" "$(printf '%s' "$2" | tr '\r\n' '  ' | sed 's/%/%25/g')"; }
+          note() { printf '::notice title=%s::%s\n' "$NAME $1" "$(printf '%s' "$2" | tr '\r\n' '  ' | sed 's/%/%25/g')"; }
+          fail() { printf '::error title=%s::%s\n' "$NAME $1" "$(printf '%s' "$2" | tr '\r\n' '  ' | sed 's/%/%25/g')"; }
 
           if [ -z "${RAW_KEY:-}" ]; then
-            fail "Secret" "CLAUDE_TAIHANOI trống hoặc không có trong repo này"
-            exit 1
+            note "Secret" "Không có secret này trong repo (hoặc giá trị trống)"
+            echo "TYPE=missing" >> "$GITHUB_ENV"
+            exit 0
           fi
           KEY=$(printf '%s' "$RAW_KEY" | tr -d '[:space:]')
           [ "$KEY" != "$RAW_KEY" ] && note "Secret" "Secret có khoảng trắng/xuống dòng thừa (đã bỏ khi test)"
@@ -43,12 +49,12 @@ jobs:
           echo "KEY=$KEY" >> "$GITHUB_ENV"
 
       - name: Test API key (x-api-key)
-        if: env.TYPE != 'oauth_token'
+        if: env.TYPE != 'oauth_token' && env.TYPE != 'missing'
         shell: bash
         run: |
           set -uo pipefail
-          note() { printf '::notice title=%s::%s\n' "$1" "$(printf '%s' "$2" | tr '\r\n' '  ' | sed 's/%/%25/g')"; }
-          fail() { printf '::error title=%s::%s\n' "$1" "$(printf '%s' "$2" | tr '\r\n' '  ' | sed 's/%/%25/g')"; }
+          note() { printf '::notice title=%s::%s\n' "$NAME $1" "$(printf '%s' "$2" | tr '\r\n' '  ' | sed 's/%/%25/g')"; }
+          fail() { printf '::error title=%s::%s\n' "$NAME $1" "$(printf '%s' "$2" | tr '\r\n' '  ' | sed 's/%/%25/g')"; }
           H=(-H "x-api-key: $KEY" -H "anthropic-version: 2026-10-21")
 
           code=$(curl -sS -m 60 -o models.json -w '%{http_code}' "${H[@]}" https://api.anthropic.com/v1/models)
@@ -74,8 +80,8 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          note() { printf '::notice title=%s::%s\n' "$1" "$(printf '%s' "$2" | tr '\r\n' '  ' | sed 's/%/%25/g')"; }
-          fail() { printf '::error title=%s::%s\n' "$1" "$(printf '%s' "$2" | tr '\r\n' '  ' | sed 's/%/%25/g')"; }
+          note() { printf '::notice title=%s::%s\n' "$NAME $1" "$(printf '%s' "$2" | tr '\r\n' '  ' | sed 's/%/%25/g')"; }
+          fail() { printf '::error title=%s::%s\n' "$NAME $1" "$(printf '%s' "$2" | tr '\r\n' '  ' | sed 's/%/%25/g')"; }
           npm install -g --silent @anthropic-ai/claude-code >/dev/null 2>&1 || { fail "Claude Code" "Không cài được Claude Code CLI"; exit 1; }
           note "Claude Code" "version $(claude --version 2>/dev/null)"
           out=$(env -u ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN="$KEY" \
