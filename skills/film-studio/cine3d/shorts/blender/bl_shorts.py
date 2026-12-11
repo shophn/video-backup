@@ -231,13 +231,17 @@ def torus_bm(bm, R, r, z=0.0, segs=48, rsegs=12, wob=0.0, seed=0):
 
 def headwrap(rig, name, color, tall=1.3):
     """Khăn xếp / khăn vấn: wraps of cloth around the skull, resting on the forehead, top of the head left open."""
-    bm = bmesh.new(); n = 3 if tall < 1.4 else 4
+    bm = bmesh.new(); n = 3 if tall < 1.4 else 4                  # flat pleats: tube .0085, one ring every 11.5 mm
     for k in range(n):
-        torus_bm(bm, .08 + .003 * k, .0125, z=.0135 * k, wob=.07, seed=k * 1.7)
+        torus_bm(bm, .081 + .0015 * k, .0085, z=.0115 * k, wob=.05, seed=k * 1.7)
+    zt = .0115 * (n - 1) + .008                                  # cloth crown over the top ring: no hair shows through
+    bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=16, radius=1.0,
+                              matrix=Matrix.Translation((0, 0, zt)) @ Matrix.Diagonal((.08, .08, .03, 1)))
     o = mesh_obj(name, bm, fabric(name, color, scale=4, sheen=.06, normal=1.2))
     sd = o.modifiers.new("s", "SUBSURF"); sd.levels = sd.render_levels = 1
     hb = rig.pose.bones["head"]; top = rig.matrix_world @ hb.tail
-    m = Matrix.Translation(top + Vector((0, -.004, -.07))) @ Euler((math.radians(12), 0, 0)).to_matrix().to_4x4() @ Matrix.Diagonal((1.0, 1.16, 1.0, 1))
+    # lowest ring on the hairline, well above the brows; a slight back tilt shows the forehead
+    m = Matrix.Translation(top + Vector((0, -.002, -.052))) @ Euler((math.radians(4), 0, 0)).to_matrix().to_4x4() @ Matrix.Diagonal((1.0, 1.16, 1.0, 1))
     _bone_obj(o, rig, "head", m)
     return o
 
@@ -260,10 +264,11 @@ def mustache(rig, name, droop=.015):
         pts = []
         for i in range(9):
             u = i / 8
-            pts.append(base + Vector((sx * (.004 + .03 * u), 0, .006 - droop * u * u)) + fwd * (.004 - .006 * u * u))
+            # from under the nose, out over the lip corners, following the face back so it never sticks out in profile
+            pts.append(base + Vector((sx * (.003 + .024 * u), 0, .009 - droop * u * u)) + fwd * (.005 - .02 * u * u))
         prev = None
         for i, pt in enumerate(pts):
-            r = .0026 * (1 - .75 * i / 8); ring = []
+            r = .0034 * (1 - .7 * i / 8); ring = []
             for j in range(6):
                 a = 2 * math.pi * j / 6; ring.append(bm.verts.new(pt + Vector((0, math.cos(a) * r, math.sin(a) * r))))
             if prev:

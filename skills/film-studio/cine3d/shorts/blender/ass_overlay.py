@@ -40,7 +40,10 @@ def main():
     tl = json.load(open(os.path.join(film, "timeline.json"), encoding="utf-8"))
     acc = tl.get("accent", "#6f8f3a"); dur = tl["dur"]
     end = next((s for s in tl["shots"] if s.get("cam") == "end"), None)
-    sub_fs, k_fs, t_fs, h_fs = round(W * .058), round(W * .032), round(W * .105), round(W * .052)
+    # ASS font size is the font's whole line box (OS/2 winAscent + winDescent), CSS font-size is one em.
+    # Scale so the burned text matches the three.js pipeline's CSS sizes: Be Vietnam Pro 1.526 em, Cormorant 1.38 em.
+    BV, CG = 1.526, 1.38
+    sub_fs, k_fs, t_fs, h_fs = round(W * .058 * BV), round(W * .032 * BV), round(W * .105 * CG), round(W * .052 * BV)
     out = [
         "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 0", "ScaledBorderAndShadow: yes", "",
         "[V4+ Styles]",
@@ -48,11 +51,11 @@ def main():
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
         f"Style: Sub,Be Vietnam Pro SemiBold,{sub_fs},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,4.5,2,2,{round(W * .07)},{round(W * .07)},{round(H * .2)},1",
         f"Style: Kicker,Be Vietnam Pro ExtraBold,{k_fs},&H00FFFFFF,&H00FFFFFF,{bgr(acc)},{bgr(acc)},0,0,0,0,100,100,{round(k_fs * .22)},0,3,{round(W * .016)},0,8,0,0,{round(H * .085)},1",
-        f"Style: Title,Cormorant Garamond,{t_fs},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,2.5,6,8,{round(W * .06)},{round(W * .06)},{round(H * .085 + k_fs * 2.1)},1",
+        f"Style: Title,Cormorant Garamond,{t_fs},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,2.5,6,8,{round(W * .06)},{round(W * .06)},{round(H * .085 + k_fs * 1.4)},1",
         f"Style: Hook,Be Vietnam Pro ExtraBold,{h_fs},{bgr('#1a1208')},&H00FFFFFF,{bgr('#ffd24a')},{bgr('#ffd24a')},0,0,0,0,100,100,0,0,3,{round(W * .016)},0,8,0,0,0,1",
-        f"Style: End1,Cormorant Garamond,{round(W * .16)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,{round(W * .16 * .06)},0,1,2,4,5,0,0,0,1",
-        f"Style: End2,Be Vietnam Pro ExtraBold,{round(W * .05)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,3,5,{round(W * .07)},{round(W * .07)},0,1",
-        f"Style: End3,Be Vietnam Pro SemiBold,{round(W * .032)},&H26FFFFFF,&H26FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,1.5,2,5,0,0,0,1",
+        f"Style: End1,Cormorant Garamond,{round(W * .16 * CG)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,{round(W * .16 * CG * .06)},0,1,2,4,5,0,0,0,1",
+        f"Style: End2,Be Vietnam Pro ExtraBold,{round(W * .05 * BV)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,3,5,{round(W * .07)},{round(W * .07)},0,1",
+        f"Style: End3,Be Vietnam Pro SemiBold,{round(W * .032 * BV)},&H26FFFFFF,&H26FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,1.5,2,5,0,0,0,1",
         "Style: Box,Be Vietnam Pro SemiBold,10,&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1", "",
         "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
