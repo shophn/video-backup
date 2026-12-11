@@ -1,0 +1,183 @@
+"""Data for MASTER_MATRIX.xlsx. Edit here, then: python3 matrix_data.py > matrix.json && build_master_matrix.py."""
+import json
+
+D = "2026-12-11"
+T = []
+
+
+def t(id_, task, group, name, url, version, licence, commercial, decision, status, installed, test, notes):
+    T.append(dict(id=id_, task=task, group=group, name=name, url=url, version=version, licence=licence,
+                  commercial=commercial, decision=decision, status=status, installed=installed, test=test,
+                  notes=notes, date=D))
+
+
+# Task 1: Claude Code plugins
+t("T1-01", "1", "Plugin", "Claude Code Setup (Anthropic)", "https://claude.com/plugins/claude-code-setup",
+  "1.0.1-60e6c443233d", "Anthropic", "Có", "INSTALL", "PASS", "plugin claude-code-setup@anthropic-plugin-directory",
+  "Cài và bật, gọi được trong phiên thử", "Nguồn chính thức của Anthropic")
+t("T1-02", "1", "Plugin", "Claude-Mem", "https://github.com/thedotmack/claude-mem", "17.3.5", "AGPL-3.0",
+  "Dùng nội bộ", "INSTALL", "PASS", "plugin claude-mem@thedotmack, worker 127.0.0.1:37700",
+  "Phiên B nhớ đúng 9/9 dữ kiện của phiên A; lọc khóa bí mật hoạt động",
+  "Chỉ để gợi nhớ: Master Matrix và checkpoint là nguồn sự thật")
+t("T1-03", "1", "Plugin", "Headroom", "https://github.com/headroomlabs-ai/headroom", "0.46.0", "Apache-2.0",
+  "Có", "INSTALL", "PASS", "uv tool headroom-ai[proxy]==0.46.0 (CLI + MCP)",
+  "Chế độ mặc định giữ 12/17 dữ kiện (mất điều khoản); mode=agent giữ 17/17; proxy tiết kiệm 1,23%",
+  "Không bật mặc định; chỉ dùng mode=\"agent\" cho dữ liệu pháp lý/kinh doanh")
+
+# Task 2: director skills
+t("T2-01", "2", "Đạo diễn", "DirectorSKILL", "https://github.com/wuwangzhang1216/DirectorSKILL", "c65ae0d", "MIT", "Có",
+  "DOC-ONLY", "DOC-ONLY", "film-studio/references/directorskill (8 file, nguyên văn)",
+  "Dùng làm mẫu bible, beat sheet, shot plan, QC trong film-studio", "Chỉ Markdown, không mã chạy")
+t("T2-02", "2", "Đạo diễn", "ai-film-director", "https://github.com/dunkeyyfong/ai-film-director", "eeb6da7", "MIT",
+  "Có", "SKIP", "SKIP", "-", "-", "Bắt buộc API trả phí (Gemini, GPT Image, Veo, Kling; 315–750 USD/phút)")
+t("T2-03", "2", "Đạo diễn", "media-production-skills", "https://github.com/salomonMuriel/media-production-skills",
+  "6ba4284", "MIT", "Có", "DOC-ONLY", "DOC-ONLY", "-", "Đọc tham khảo",
+  "Mặc định dùng ElevenLabs, OpenAI, OpenRouter (trả phí); trigger quá rộng")
+t("T2-04", "2", "Đạo diễn", "agents-video-editing-skills", "https://github.com/iamaanahmad/agents-video-editing-skills",
+  "46b6dc3", "MIT", "Có", "DOC-ONLY", "DOC-ONLY", "-", "Đọc tham khảo",
+  "Trình cài xoá skill trùng tên (rm -rf) và ghi router vào CLAUDE.md")
+t("T2-05", "2", "Đạo diễn", "animation-skills", "https://github.com/madhavsomani/animation-skills", "d2b562d", "MIT",
+  "Có", "DOC-ONLY", "DOC-ONLY", "-", "Đọc tham khảo", "torch.hub trust_repo=True (chạy mã từ xa), CUDA cứng")
+t("T2-06", "2", "Đạo diễn", "motion-video-director", "https://github.com/MuhammadaliMS/motion-video-director",
+  "d8ce630", "Không có LICENSE", "Không", "SKIP", "SKIP", "-", "-",
+  "Không giấy phép (giữ mọi quyền); điều khiển phiên Google AI Studio đã đăng nhập")
+t("T2-07", "2", "Đạo diễn", "video-creator-skills", "https://github.com/jdjf39/video-creator-skills", "14eff9f",
+  "MIT + Apache-2.0", "Một phần", "SKIP", "SKIP", "-", "-",
+  "install.sh chạy npx skills add -g; đọc ~/.elevenlabs, .env, ~/.claude.json; binary macOS dựng sẵn")
+t("T2-08", "2", "Đạo diễn", "vercel-labs/skills", "https://github.com/vercel-labs/skills", "d6a9216 (v1.10.1)", "MIT",
+  "Có", "SKIP", "SKIP", "-", "-", "Telemetry bật mặc định; khuyến khích cài skill bên thứ ba")
+# Task 2: motion
+t("T2-09", "2", "Dựng/hoạt hình", "HyperFrames (HeyGen)", "https://github.com/heygen-com/hyperframes",
+  "CLI 0.10.33", "Apache-2.0", "Có", "INSTALL", "@HF_STATUS@", "skill hyperframes-kinetic (CLI ghim, telemetry tắt)",
+  "@HF_TEST@", "Không cài skill /hyperframes của họ (lệnh usage đọc token Claude); chặn usage/share/publish")
+t("T2-10", "2", "Dựng/hoạt hình", "Remotion skills", "https://github.com/remotion-dev/skills", "95b307d6",
+  "Remotion License", "Miễn phí cho cá nhân/công ty ≤ 3 người", "INSTALL", "PASS",
+  "9 skill remotion-* (bỏ upgrade, license, elements, maps, saas)",
+  "Remotion 4.0.549 render video 62,74 s (960×540) trong 55,74 s", "Công ty > 3 người phải mua license")
+t("T2-11", "2", "Dựng/hoạt hình", "code-motion-skill", "https://github.com/savepong/code-motion-skill", "c0215db",
+  "MIT (repo)", "Không rõ", "SKIP", "SKIP", "-", "-", "Chạy mã style dán từ Futurepedia; giấy phép thương mại không rõ")
+t("T2-12", "2", "Dựng/hoạt hình", "Manim Community", "https://github.com/ManimCommunity/manim", "0.22.1", "MIT", "Có",
+  "INSTALL", "PASS", "skill manim-science (uv tool manim[typst])",
+  "Video 'Bầu trời xanh' 38,9 s 1080p30: render 26,97 s, RAM 698 MB; QA giọng PASS", "Công thức bằng Typst, không cần LaTeX")
+t("T2-13", "2", "Dựng/hoạt hình", "FFmpeg", "https://github.com/FFmpeg/FFmpeg", "6.1.1 (Ubuntu)", "LGPL/GPL", "Có",
+  "KEEP", "PASS", "hệ thống", "Dùng trong mọi pipeline: ghép, ducking, −14 LUFS, phụ đề", "Không ràng buộc với video đầu ra")
+# Task 2: image, voice, music
+t("T2-14", "2", "Hình ảnh", "ComfyUI", "https://github.com/Comfy-Org/ComfyUI", "c21722a (v0.48.0)", "GPL-3.0", "Có",
+  "SKIP", "SKIP", "-", "-", "CPU quá chậm, trọng số bf16 vượt RAM, 57 node API trả phí, custom node chạy mã tuỳ ý")
+t("T2-15", "2", "Hình ảnh", "stable-diffusion.cpp", "https://github.com/leejet/stable-diffusion.cpp",
+  "master-1221-9e2415c", "MIT", "Có", "INSTALL", "@SD_STATUS@", "skill sdcpp-image + FLUX.2 [klein] 4B Q8_0",
+  "@SD_TEST@", "Thay thế Codex cho Lemo (cùng tham số, mã thoát)")
+t("T2-16", "2", "Giọng đọc", "VieNeu-TTS", "https://github.com/pnnbao97/VieNeu-TTS", "vieneu 3.8.7, v3 Turbo",
+  "Apache-2.0", "Có", "INSTALL", "PASS", "skill vieneu-tts", "Nhiều mẫu 30–63 s, QA PASS; RTF ≈ 0,6 (int8)",
+  "Không dùng giọng v2 (CC BY-NC)")
+t("T2-17", "2", "Giọng đọc", "Kokoro", "https://github.com/hexgrad/kokoro", "dfb907a (0.9.4)", "Apache-2.0", "Có",
+  "SKIP", "SKIP", "-", "-", "Không có tiếng Việt")
+t("T2-18", "2", "Âm nhạc", "ACE-Step (v1)", "https://github.com/ACE-Music/ACE-Step", "1bee4c9", "Apache-2.0", "Có",
+  "SKIP", "SKIP", "-", "-", "Đã có bản 1.5 thay thế")
+t("T2-19", "2", "Nhận dạng giọng", "whisper.cpp", "https://github.com/ggml-org/whisper.cpp", "1cffd26 (v1.9.6)", "MIT",
+  "Có", "SKIP", "SKIP", "-", "So sánh trên 13 phút audio",
+  "Chậm hơn faster-whisper int8 đã có trong vieneu-tts (2m05s so với 1m42s)")
+# Task 3
+t("T3-01", "3", "Whiteboard", "srt-whiteboard-animation", "https://github.com/geeklee/srt-whiteboard-animation",
+  "v1.0.0 / 696a724", "MIT", "Có", "INSTALL", "PASS", "skill gốc (nguyên bản) + skill bọc whiteboard-vi",
+  "Video 38,9 s 16:9 và 9:16: QA 17/17 PASS; ~5 s render cho 1 s video", "Bản vá nằm ngoài skill gốc")
+# Task 4
+t("T4-01", "4", "Hình ảnh", "generate-image-skill", "https://github.com/ethanplusai/generate-image-skill", "9fe50e3",
+  "MIT", "Có", "SKIP", "SKIP", "-", "-", "Cần gói Codex/ChatGPT trả phí hoặc key OpenAI/Gemini; đường miễn phí chỉ chạy Apple Silicon")
+t("T4-02", "4", "Hình ảnh", "black-forest-labs/flux", "https://github.com/black-forest-labs/flux", "802fb47",
+  "Apache-2.0 (mã)", "Model tuỳ bản", "DOC-ONLY", "DOC-ONLY", "-",
+  "Model FLUX.2 [klein] 4B (Apache-2.0) chạy qua sd.cpp",
+  "Mã PyTorch/GPU; không dùng FLUX.1-dev, Kontext-dev, FLUX.2 klein 9B, FLUX.2 dev (phi thương mại)")
+t("T4-03", "4", "Hình ảnh", "comfy-skills", "https://github.com/Comfy-Org/comfy-skills", "d870a77", "MIT", "Có",
+  "DOC-ONLY", "DOC-ONLY", "-", "Công thức nhân vật nhất quán dùng lại trong sdcpp-image", "Plugin cloud cần gói trả phí")
+t("T4-04", "4", "Hình ảnh", "Codex CLI (gen_image.py của Lemo)", "-", "-", "-", "-", "-", "BLOCKED", "-", "-",
+  "Container không có Codex và chưa đăng nhập; đã thay bằng sdcpp-image")
+t("T4-05", "4", "Tích hợp", "Lemo-Opuscar + sdcpp-image", "/root/lemo-opuscar", "439b98a", "Lemo", "Theo style",
+  "INTEGRATE", "PARTIAL", "sd_image.py thay gen_image.py (cùng CLI, mã thoát 0/2/3/4)",
+  "CLI tương thích đã kiểm; chưa render style manga/comic của Lemo vì dependency Lemo chưa cài trong container",
+  "Không sửa file Lemo")
+t("T4-06", "4", "Sản xuất", "40 phim đang chạy + tải Google Drive", "-", "-", "-", "-", "-", "BLOCKED", "-", "-",
+  "40 phim không chạy trong container này nên không có file để tải lên")
+# Task 5
+t("T5-01", "5", "Giọng đọc", "chatterbox", "https://github.com/resemble-ai/chatterbox", "ab55923 (v0.1.2)", "MIT",
+  "Có (watermark)", "SKIP", "SKIP", "-", "-", "Không có tiếng Việt; dự án đã ngừng")
+t("T5-02", "5", "Âm nhạc", "ACE-Step 1.5 (qua acestep.cpp)", "https://github.com/ACE-Music/ACE-Step-1.5",
+  "1.5 / acestep.cpp 973517b", "MIT", "Có", "INSTALL", "@AS_STATUS@", "skill acestep-music", "@AS_TEST@",
+  "Bản Python cần 12–13 GB RAM và CUDA; bản C++ chạy CPU")
+t("T5-03", "5", "Âm thanh", "pydub", "https://github.com/jiaaro/pydub", "505ea50 (0.25.1)", "MIT", "Có", "SKIP",
+  "SKIP", "-", "-", "Trùng với ffmpeg mix.sh đã có")
+t("T5-04", "5", "Âm thanh", "soundbox (Mirli)", "https://github.com/HamSanders/soundbox", "76880c8 (v0.8.1)", "MIT",
+  "Thư viện SFX: có, không Content ID", "DOC-ONLY", "DOC-ONLY", "-", "-",
+  "Thư viện 11.134 hiệu ứng (Mirli Sound Licence v1) dùng được cho SFX sau này")
+t("T5-05", "5", "Âm thanh", "Nhạc nền tự giảm khi có lời (ducking)", "-", "vieneu-tts mix.sh", "-", "Có", "INSTALL",
+  "PASS", "vieneu-tts/scripts/mix.sh", "Nhạc giảm ~8–10 dB khi có giọng, master −14 LUFS", "-")
+# Task 6 and voice extras
+t("T6-01", "6", "Giọng đọc", "AIEV offline-voice", "https://github.com/notivn/AIEV", "e40fe03", "-", "-", "DOC-ONLY",
+  "DOC-ONLY", "-", "Bài học dùng lại trong vieneu-tts (ghi công trong NOTICE)", "Gắn chặt với server riêng của AIEV")
+t("T6-02", "6", "Giọng đọc", "sherpa-onnx + Piper vi_VN-vais1000", "https://github.com/k2-fsa/sherpa-onnx",
+  "2.0.4 / 4d40f91", "Apache-2.0 / model chưa rõ", "Chưa chắc", "DRAFT", "FAIL", "vieneu-tts --voice VAIS-1000 (chỉ nháp)",
+  "3 truyện 33–36 s: lỗi âm tiết 17,2% (VieNeu 10,0%); 3/3 trượt QA",
+  "Chỉ dùng nháp: giọng gốc fine-tune từ dữ liệu nghiên cứu")
+# Repo / storage
+t("X-01", "2", "Lưu trữ", "Repo video-youtube", "-", "-", "-", "-", "-", "BLOCKED", "-", "-",
+  "Không truy cập được từ phiên này; bản sao lưu nằm trong shophn/video-backup")
+t("X-02", "2", "Lưu trữ", "Hook tự cài skill (SessionStart)", "shophn/video-backup/.claude", "-", "-", "-", "INSTALL",
+  "PASS", ".claude/hooks/session-start.sh",
+  "Chạy lần đầu 1,2 s, lần sau bỏ qua; HOME trống cài đủ skill", "Chỉ tự chạy cho phiên mới sau khi merge vào main")
+
+SK = [
+ dict(skill="film-studio", kind="Điều phối", source="repo skills/film-studio + DirectorSKILL c65ae0d (MIT)",
+      engine="-", size="< 1 MB", status="PASS", use="Chọn chuỗi công cụ theo loại phim, phim nhiều tập, checkpoint, QA", hook="Có"),
+ dict(skill="vieneu-tts", kind="Giọng đọc", source="repo skills/vieneu-tts; vieneu 3.8.7, v3 Turbo",
+      engine="install.sh (venv ~3 GB)", size="~3 GB / 1 GB", status="PASS", use="Giọng tiếng Việt, SRT, timeline, QA, mix nhạc", hook="Có"),
+ dict(skill="sdcpp-image", kind="Hình ảnh", source="repo skills/sdcpp-image; sd.cpp master-1221-9e2415c",
+      engine="install.sh (build + 8,7 GB model, SHA-256)", size="8,7 GB / ~5 GB", status="@SD_STATUS@",
+      use="Nhân vật nhất quán, cảnh, manga/comic, thay Codex cho Lemo", hook="Có"),
+ dict(skill="acestep-music", kind="Âm nhạc", source="repo skills/acestep-music; acestep.cpp 973517b",
+      engine="install.sh (build + 4,4 GB model, SHA-256)", size="4,4 GB", status="@AS_STATUS@",
+      use="Nhạc nền không lời theo mô tả, đúng độ dài", hook="Có"),
+ dict(skill="manim-science", kind="Hoạt hình", source="repo skills/manim-science; manim 0.22.1",
+      engine="install.sh (uv tool + cairo/pango)", size="~300 MB / 0,7 GB", status="PASS",
+      use="Video khoa học, công thức, đồ thị", hook="Có"),
+ dict(skill="hyperframes-kinetic", kind="Chữ động", source="repo skills/hyperframes-kinetic; hyperframes 0.10.33",
+      engine="install.sh (npm, ~28 MB)", size="~30 MB / 1,5 GB mỗi worker", status="@HF_STATUS@",
+      use="Shorts dạng chữ, listicle, tiêu đề, 9:16 an toàn", hook="Có"),
+ dict(skill="whiteboard-vi", kind="Whiteboard", source="repo skills/whiteboard-vi (bọc srt-whiteboard-animation)",
+      engine="prepare_env.py của skill gốc (~590 MB)", size="~590 MB / 0,8 GB mỗi cảnh", status="PASS",
+      use="Video vẽ tay tiếng Việt, autopilot, QA", hook="Có"),
+ dict(skill="srt-whiteboard-animation", kind="Whiteboard", source="geeklee v1.0.0 / 696a724 (nguyên bản)",
+      engine="prepare_env.py", size="~590 MB", status="PASS", use="Engine vẽ tay (gọi qua whiteboard-vi)", hook="Có"),
+ dict(skill="remotion-* (9 skill)", kind="Dựng", source="remotion-dev/skills 95b307d6",
+      engine="npm theo dự án", size="theo dự án", status="PASS", use="Dựng video React, phụ đề, render", hook="Có"),
+ dict(skill="lemo-opuscar", kind="Phim (99 style)", source="plugin của tổ chức, /root/lemo-opuscar 439b98a",
+      engine="theo style", size="-", status="PASS", use="Động cơ phim chính; không sửa file", hook="Không (plugin tổ chức)"),
+]
+
+BM = [
+ dict(tool="vieneu-tts", job="Giọng đọc 'Ba thói quen đọc sách' (12 câu, có cache)", out_s=30.879, wall_s=2.6, cpu=None, ram_mb=None,
+      evidence="qa_report.md: RTF 0.084 khi dùng lại cache 11 câu"),
+ dict(tool="manim-science", job="Render 'Bầu trời xanh' 1080p30", out_s=38.9, wall_s=26.97, cpu=178, ram_mb=698,
+      evidence="manim/render_measure.json"),
+ dict(tool="srt-whiteboard", job="Cảnh 1 (6 phần tử) 16:9", out_s=11.40, wall_s=75.9, cpu=99, ram_mb=824,
+      evidence="reports/2026-12-11-srt-whiteboard-report.md"),
+ dict(tool="srt-whiteboard", job="Cảnh 2 (4 phần tử) 16:9", out_s=14.37, wall_s=55.4, cpu=106, ram_mb=830,
+      evidence="reports/2026-12-11-srt-whiteboard-report.md"),
+ dict(tool="Remotion", job="Video vieneu mẫu 960×540", out_s=62.74, wall_s=55.74, cpu=113, ram_mb=2833,
+      evidence="vieneu-qa/remotion.time.json"),
+ dict(tool="sdcpp-image", job="Character sheet 1024×576, 4 bước, không tham chiếu", out_s=None, wall_s=740.3, cpu=370, ram_mb=4870,
+      evidence="sd/out/bench1.json"),
+ dict(tool="sdcpp-image", job="Cảnh 768×432 + tham chiếu 512 (sc01, máy đang bận)", out_s=None, wall_s=916.05, cpu=304, ram_mb=5111,
+      evidence="sd/out/bench_sc01.json"),
+]
+
+LEG = {"PASS": "Đã cài và chạy thử thực tế đạt", "FAIL": "Chạy thử nhưng không đạt chất lượng sản xuất",
+       "BLOCKED": "Không làm được trong môi trường này (thiếu quyền, tài khoản hoặc dữ liệu)",
+       "PARTIAL": "Một phần đã kiểm, phần còn lại chưa chạy được", "PENDING": "Đang chạy thử",
+       "SKIP": "Không cài: trùng chức năng, trả phí, rủi ro hoặc giấy phép", "DOC-ONLY": "Không cài, chỉ dùng tài liệu"}
+HOW = ["Sửa dữ liệu trong studio/matrix_data.py rồi chạy studio/build.sh: file xlsx được dựng lại, không sửa tay ô công thức.",
+       "Trạng thái chỉ PASS khi đã chạy thử thực tế; ghi bằng chứng vào cột Kiểm thử thực tế.",
+       "Không ghi mật khẩu, API key, token vào file này."]
+
+print(json.dumps(dict(tools=T, skills=SK, benchmarks=BM, legend=LEG, howto=HOW,
+                      subtitle=f"Cập nhật {D}. Nguồn sự thật cho công cụ sản xuất phim; checkpoint ở checkpoints/."),
+                 ensure_ascii=False, indent=1))

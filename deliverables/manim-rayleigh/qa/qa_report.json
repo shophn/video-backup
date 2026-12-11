@@ -1,0 +1,52 @@
+{
+ "pass": true,
+ "duration_s": 38.860958,
+ "segments": 6,
+ "voices": [
+  "Mai Anh"
+ ],
+ "lufs": -16.0,
+ "true_peak_db": -1.5,
+ "target_lufs": -16.0,
+ "synth_s": 14.1,
+ "rtf": 0.363,
+ "precision": "int8",
+ "cache_hits": 3,
+ "asr": "small",
+ "asr_mean": 0.883,
+ "checks": [
+  {
+   "name": "Đủ đoạn, không đoạn rỗng",
+   "ok": true,
+   "detail": "6 đoạn"
+  },
+  {
+   "name": "Thời lượng khớp timeline",
+   "ok": true,
+   "detail": "ffprobe 38.860958 s / timeline 38.861 s"
+  },
+  {
+   "name": "Loudness đúng mục tiêu ±1 LU",
+   "ok": true,
+   "detail": "-16.0 LUFS"
+  },
+  {
+   "name": "True peak ≤ -1 dBFS",
+   "ok": true,
+   "detail": "-1.5 dBFS"
+  },
+  {
+   "name": "Không đoạn bị gắn cờ",
+   "ok": true,
+   "detail": "0 đoạn cần nghe lại"
+  },
+  {
+   "name": "Giấy phép: không dùng giọng phi thương mại (v2 pack)",
+   "ok": true,
+   "detail": "vieneu-3.8.7-v3turbo|int8"
+  }
+ ],
+ "issues": [],
+ "first_pass_flags": [],
+ "regenerated": []
+}

@@ -1,0 +1,50 @@
+1
+00:00:00,000 --> 00:00:03,365
+Vì sao ánh sáng xanh bị tán
+xạ mạnh hơn ánh sáng đỏ?
+
+2
+00:00:04,065 --> 00:00:06,515
+Theo định luật Rayleigh,
+cường độ tán xạ tỉ
+
+3
+00:00:06,515 --> 00:00:09,078
+lệ nghịch với lũy thừa
+bậc bốn của bước sóng.
+
+4
+00:00:09,778 --> 00:00:15,663
+Ánh sáng xanh có bước sóng khoảng 450
+nanomet, còn ánh sáng đỏ khoảng 700 nanomet.
+
+5
+00:00:16,363 --> 00:00:20,088
+Chỉ chênh nhau chưa đến hai
+lần, nhưng vì lũy thừa bậc bốn,
+
+6
+00:00:20,088 --> 00:00:23,687
+ánh sáng xanh bị tán xạ mạnh
+gấp gần sáu lần ánh sáng đỏ.
+
+7
+00:00:24,387 --> 00:00:27,176
+Thử tính nhé: bảy trăm chia
+bốn trăm năm mươi, rồi
+
+8
+00:00:27,176 --> 00:00:30,077
+nâng lên lũy thừa bốn, ta
+được khoảng năm phẩy chín.
+
+9
+00:00:30,777 --> 00:00:34,729
+Vì thế bầu trời ban ngày ngả sang
+màu xanh, còn khi hoàng hôn, ánh
+
+10
+00:00:34,729 --> 00:00:38,561
+sáng đi qua lớp khí dày hơn, chỉ
+sắc đỏ cam còn tới được mắt ta.
+

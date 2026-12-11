@@ -1,0 +1,69 @@
+#!/bin/bash
+# SessionStart (cloud sessions only): put the film-production skills into ~/.claude/skills so every session has
+# them without anyone running a command. Copies this repo's own skills (skills/*) and fetches the pinned
+# third-party ones. Engines and models are not installed here: each skill's own install.sh does that the first
+# time the skill is used (heavy: VieNeu ~3 GB, FLUX.2 klein ~9 GB).
+set -euo pipefail
+[ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || exit 0
+cd "${CLAUDE_PROJECT_DIR:-.}"
+
+DEST="$HOME/.claude/skills"
+CACHE="$HOME/.cache/film-skills"
+BAK="$HOME/.claude/skills-backup"   # outside skills/, so a backup is never loaded as a second copy of a skill
+mkdir -p "$DEST" "$CACHE"
+STAMP=.session-start.sha256
+failed=()
+
+# Replace $DEST/$1 with the folder $2, marking it with hash $3. A folder there that this hook did not install
+# (no stamp) is moved to ~/.claude/skills-backup/<name>-<time>, never deleted.
+place() {
+  local name=$1 src=$2 want=$3 d="$DEST/$1"
+  [ -f "$d/$STAMP" ] && [ "$(cat "$d/$STAMP")" = "$want" ] && return 0
+  if [ -d "$d" ] && [ ! -f "$d/$STAMP" ]; then mkdir -p "$BAK" && mv "$d" "$BAK/$name-$(date +%Y%m%d%H%M%S)"; fi
+  rm -rf "$d.new" && cp -r "$src" "$d.new" && rm -rf "$d" && mv "$d.new" "$d" && echo "$want" > "$d/$STAMP"
+  echo "installed skill $name"
+}
+
+# Shallow fetch of one pinned commit into $CACHE/$3 (reused when already there).
+fetch() {
+  local url=$1 sha=$2 dir="$CACHE/$3"
+  [ -d "$dir/.git" ] && [ "$(git -C "$dir" rev-parse HEAD 2>/dev/null)" = "$sha" ] && return 0
+  rm -rf "$dir" && git init -q "$dir" && git -C "$dir" fetch -q --depth 1 "$url" "$sha" && git -C "$dir" checkout -q FETCH_HEAD
+}
+
+# 1. This repository's own skills, hashed by content.
+for src in skills/*/; do
+  [ -f "$src/SKILL.md" ] || continue
+  n=$(basename "$src")
+  want=$(cd "$src" && find . -type f ! -name '*.pyc' ! -path '*/__pycache__/*' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+  place "$n" "$src" "$want" || failed+=("$n")
+done
+
+# 2. srt-whiteboard-animation (MIT), tag v1.0.0. Kept as a git checkout, unmodified, so it can be updated or
+#    rolled back with git. Its .venv is made by its own scripts/prepare_env.py when first used.
+WB_SHA=696a7243c0e6ffb6827676e539c2ca5ebae2bf6b
+d="$DEST/srt-whiteboard-animation"
+if [ "$(git -C "$d" rev-parse HEAD 2>/dev/null)" != "$WB_SHA" ]; then
+  if fetch https://github.com/geeklee/srt-whiteboard-animation.git "$WB_SHA" srt-whiteboard-animation; then
+    if [ -d "$d" ]; then mkdir -p "$BAK" && mv "$d" "$BAK/srt-whiteboard-animation-$(date +%Y%m%d%H%M%S)"; fi
+    cp -r "$CACHE/srt-whiteboard-animation" "$d" && echo "installed skill srt-whiteboard-animation"
+  else failed+=(srt-whiteboard-animation); fi
+fi
+
+# 3. Remotion skills (Remotion License: free for teams of up to 3 people), pinned commit, curated set.
+#    Left out on purpose: remotion-upgrade (moves to Remotion 5 licence terms), remotion-license (checkout),
+#    remotion-elements (installs third-party code), remotion-maps (needs map API keys), remotion-saas.
+RM_SHA=95b307d6c8b2de01548b5c8f8a1e396c18c83bbd
+RM_SET="remotion-best-practices remotion-captions remotion-create remotion-docs remotion-interactivity remotion-markup remotion-multimedia remotion-render remotion-studio"
+need=0
+for n in $RM_SET; do [ "$(cat "$DEST/$n/$STAMP" 2>/dev/null)" = "$RM_SHA" ] || need=1; done
+if [ $need = 1 ]; then
+  if fetch https://github.com/remotion-dev/skills.git "$RM_SHA" remotion-skills; then
+    for n in $RM_SET; do place "$n" "$CACHE/remotion-skills/skills/$n" "$RM_SHA" || failed+=("$n"); done
+  else failed+=(remotion-skills); fi
+fi
+
+if [ ${#failed[@]} -gt 0 ]; then
+  echo "film skills: could not install ${failed[*]} (network?); the next session start tries again" >&2
+  exit 1
+fi

@@ -1,0 +1,73 @@
+{
+ "name": "studio-setup",
+ "updated": "2026-12-11",
+ "branch": "claude/festive-tesla-65mj4b",
+ "source_of_truth": [
+  "MASTER_MATRIX.xlsx",
+  "checkpoints/studio-setup.json"
+ ],
+ "tasks": [
+  {
+   "id": "T1",
+   "title": "Plugin Claude Code Setup, Claude-Mem, Headroom",
+   "status": "done",
+   "report": "reports/2026-12-11-plugin-install-report.md"
+  },
+  {
+   "id": "T2",
+   "title": "AI Film Production Studio: 19 repo, skill, quy trình, Matrix",
+   "status": "done",
+   "report": "reports/2026-12-11-film-studio-report.md"
+  },
+  {
+   "id": "T3",
+   "title": "SRT whiteboard animation",
+   "status": "done",
+   "report": "reports/2026-12-11-srt-whiteboard-report.md"
+  },
+  {
+   "id": "T4",
+   "title": "Tạo ảnh miễn phí, nhân vật nhất quán, pilot, tích hợp Lemo",
+   "status": "partial",
+   "done": [
+    "sdcpp-image",
+    "nhân vật nhất quán 3 cảnh",
+    "pilot Tí và Văn Miếu"
+   ],
+   "blocked": [
+    "repo video-youtube không truy cập được",
+    "40 phim + Google Drive không ở container này",
+    "Codex CLI chưa cài"
+   ],
+   "open": [
+    "render một phim style manga-panels hoặc comic-history của Lemo với sdcpp-image"
+   ]
+  },
+  {
+   "id": "T5",
+   "title": "Âm thanh: giọng nhiều vai, nhạc theo cảnh, SFX, ducking, video 60 s",
+   "status": "done",
+   "report": "reports/2026-12-11-film-studio-report.md"
+  },
+  {
+   "id": "T6",
+   "title": "VieNeu-TTS global skill",
+   "status": "done",
+   "report": "reports/2026-12-11-vieneu-tts-report.md"
+  },
+  {
+   "id": "T7",
+   "title": "sherpa-onnx Piper vi_VN",
+   "status": "draft-only",
+   "report": "reports/2026-12-11-sherpa-piper-vi-report.md"
+  }
+ ],
+ "needs_owner": [
+  "Đồng ý mở pull request vào main để hook tự cài skill ở mọi phiên mới",
+  "Repo riêng tư cho Matrix và checkpoint (phiên không tạo được repo; video-backup đang public)"
+ ],
+ "next": [
+  "Sau khi merge: phiên mới tự có skill; engine tự cài lần đầu dùng",
+  "Phim dài đầu tiên: dùng film-studio, lập bible series và checkpoint theo tập"
+ ]
+}
