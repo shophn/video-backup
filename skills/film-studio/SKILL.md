@@ -8,7 +8,9 @@ description: Director and production manager for Vietnamese YouTube films made o
 ## Ground rules (always)
 - **Do the installs yourself.** The user often works from a phone: never ask them to run a command. Each skill has
   `scripts/install.sh` (or `--check`); run it when a check fails. Heavy downloads happen once per machine.
-- Free and offline: no paid API, no account. Every model, voice, font and sound must allow commercial use on
+- Free and offline: no paid API, no account, except the one the owner approved: the Claude API writes the script
+  in the `Film via Claude API` workflow (below), about 0.12 USD per one-minute film.
+  Every model, voice, font and sound must allow commercial use on
   YouTube (see each skill's NOTICE). Never: VieNeu v2 voices (CC BY-NC), FLUX.2 [dev]/[klein] 9B, MusicGen,
   InsightFace/PhotoMaker/PuLID, Edge TTS for releases, Kokoro for Vietnamese (no Vietnamese voice).
 - Lemo-Opuscar is the main film engine (99 styles). Do not edit its files; use its own extension points
@@ -65,6 +67,25 @@ extra pixels); plan pictures for a 10-minute episode as an overnight queue, or r
   (`segments.json` gives every sentence's start and end), then `python3 scripts/sfx_track.py sfx.json DURATION sfx.wav`.
   The kit (`scripts/sfx_synth.sh`, made by FFmpeg, no licence question): bell, chime, page, brush, whoosh, pop,
   thud. Any other WAV you have the rights to can be a cue too.
+
+## Film via Claude API (no Claude Code quota)
+
+When the owner makes many films, run them on GitHub Actions instead of in a Claude Code session:
+`.github/workflows/film-api.yml`. Claude (Anthropic API, secret `ANTHROPIC_API_KEY`) writes the whole plan in one
+call; free GitHub runners (public repo) narrate, draw the pictures in parallel (one job per picture), make the
+music, assemble and run the QA gate. Start it with an issue titled `Phim: <chủ đề>` (owner only; optional body lines
+`thời lượng: 2 phút`, `kiểu: storybook`, `model: sonnet`), with Actions > Run workflow, or by pushing a request file
+to `films/requests/` (see its README). The film, `youtube.txt` (title, description with credits, tags, facts to
+check) and the QA report come back as the run's artifact, and as a comment on the issue.
+
+- `scripts/film_request.py` — the event (form, issue, request file) → `request.json`.
+- `scripts/api_director.py` — one structured-output call: characters, scenes, paragraphs with camera move and
+  effect, music caption, end card, YouTube text, facts to check → `script.md`, `images.json`, `usage.json` (tokens,
+  estimated cost). Default model `claude-opus-5-5` (effort high, server-side refusal fallback on).
+- `scripts/draw_shot.sh` — one picture of the plan (character sheet first, scenes with it as reference).
+- `scripts/cut_film.py` — narration timings → camera-move shots (cut 0.35 s before each paragraph, long shots split),
+  end card, effects list, total length.
+- `scripts/film_package.py` — the upload kit and a short report.
 
 ## Helpers
 - `scripts/kenburns.sh img.png 6 out.mp4 in|out|left|right` — a still as a slow camera move.
