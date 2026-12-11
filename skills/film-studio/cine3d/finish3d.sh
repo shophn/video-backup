@@ -9,7 +9,8 @@ FILM=$1 SHOTS=$2 MIX=$3 OUT=$4
 mkdir -p "$OUT"
 read -r FPS DUR < <(python3 -c "import json,sys; t=json.load(open(sys.argv[1])); print(t['fps'], t['dur'])" "$FILM/timeline.json")
 LIST=$OUT/.concat.txt; : > "$LIST"
-for s in $(python3 -c "import json,sys; print(' '.join(s['id'] for s in json.load(open(sys.argv[1]))['shots']))" "$FILM/timeline.json"); do
+SEG=$FILM/segments.json; [ -f "$SEG" ] || SEG=$FILM/timeline.json
+for s in $(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(' '.join(x['id'] for x in (d['shots'] if isinstance(d, dict) else d)))" "$SEG"); do
   [ -f "$SHOTS/$s.mp4" ] || { echo "missing shot $s"; exit 1; }
   echo "file '$(cd "$SHOTS" && pwd)/$s.mp4'" >> "$LIST"
 done

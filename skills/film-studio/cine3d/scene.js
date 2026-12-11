@@ -130,4 +130,5 @@ window.render = t => {
 };
 await S.ready();
 window.render(0);
+{ const gl = S.renderer.getContext(), px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }   // chờ SwiftShader dịch shader xong
 window.READY = true;

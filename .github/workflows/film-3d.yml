@@ -11,11 +11,12 @@ on:
       seconds: {description: "Độ dài (giây)", default: "15", type: string}
       style: {description: "Preset 3D: stylized, cel, clay, lowpoly, photoreal", default: "stylized", type: string}
       model: {description: "Model viết kịch bản", default: "claude-opus-5-5", type: string}
+      reuse_run: {description: "Dùng lại kịch bản + giọng của lần chạy này (số run), không gọi API", default: "", type: string}
   push:
     paths: ["films/3d/requests/*.json"]
 
 concurrency: {group: film-3d, cancel-in-progress: false}
-permissions: {contents: read}
+permissions: {contents: read, actions: read}
 
 env:
   FS: skills/film-studio/cine3d
@@ -44,13 +45,15 @@ jobs:
           IN_SECONDS: ${{ inputs.seconds }}
           IN_STYLE: ${{ inputs.style }}
           IN_MODEL: ${{ inputs.model }}
+          IN_REUSE: ${{ inputs.reuse_run }}
           EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import glob, json, os, subprocess
           r = {"brief": os.environ.get("IN_BRIEF", ""), "seconds": os.environ.get("IN_SECONDS") or "15",
-               "style": os.environ.get("IN_STYLE") or "stylized", "model": os.environ.get("IN_MODEL") or "claude-opus-5-5"}
+               "style": os.environ.get("IN_STYLE") or "stylized", "model": os.environ.get("IN_MODEL") or "claude-opus-5-5",
+               "reuse_run": os.environ.get("IN_REUSE") or ""}
           if os.environ["EVENT"] == "push":
               ch = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD", "--", "films/3d/requests/"], capture_output=True, text=True).stdout.split()
               ch = [f for f in ch if f.endswith(".json") and os.path.exists(f)] or sorted(glob.glob("films/3d/requests/*.json"))[-1:]
@@ -59,11 +62,17 @@ jobs:
           if r["style"] not in ("stylized", "cel", "clay", "lowpoly", "photoreal"): r["style"] = "stylized"
           if r["model"] not in ("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"): r["model"] = "claude-opus-5-5"
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"seconds={sec}\nstyle={r['style']}\nmodel={r['model']}\n")
+              reuse = str(r["reuse_run"]).strip()
+              f.write(f"seconds={sec}\nstyle={r['style']}\nmodel={r['model']}\nreuse={reuse if reuse.isdigit() else ''}\n")
               f.write("brief<<EOF_BRIEF\n" + str(r["brief"]).replace("\n", " ")[:600] + "\nEOF_BRIEF\n")
           print(json.dumps({**r, "seconds": sec}, ensure_ascii=False))
           PY
+      - name: Reuse script and voices of run ${{ steps.req.outputs.reuse }}
+        if: steps.req.outputs.reuse != ''
+        uses: actions/download-artifact@v4
+        with: {name: tq3d-film, path: film, run-id: "${{ steps.req.outputs.reuse }}", github-token: "${{ github.token }}"}
       - name: Script (Claude API, one call)
+        if: steps.req.outputs.reuse == ''
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BRIEF: ${{ steps.req.outputs.brief }}
@@ -73,6 +82,7 @@ jobs:
           python3 -I "$FS/plan3d.py" plan --brief "$BRIEF" --seconds "${{ steps.req.outputs.seconds }}" --model "${{ steps.req.outputs.model }}"
           python3 -c "import json; u=json.load(open('plan/usage.json')); print(f\"::notice title=Claude API::{u['input_tokens']}+{u['output_tokens']} token ≈ {u['est_cost_usd']} USD ({u['served_by']})\")"
       - name: Voices (VieNeu-TTS, one voice per role)
+        if: steps.req.outputs.reuse == ''
         run: |
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
@@ -85,14 +95,20 @@ jobs:
           $PY -I "$FS/prep3d.py" timeline plan/script.json plan/voice film --seconds "${{ steps.req.outputs.seconds }}" --style "${{ steps.req.outputs.style }}"
           cp plan/script.json plan/usage.json film/
       - id: groups
-        name: Split the shots over three render machines
+        name: Cut the shots into segments of at most 2 s and spread them over four render machines
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json
-          t = json.load(open("film/timeline.json")); shots = sorted(t["shots"], key=lambda s: s["t1"] - s["t0"], reverse=True)
-          g = [[], [], []]; load = [0, 0, 0]
-          for s in shots:
-              i = load.index(min(load)); g[i].append(s["id"]); load[i] += s["t1"] - s["t0"] + .8
+          import json, math
+          t = json.load(open("film/timeline.json")); fps = t["fps"]; seg = []
+          for s in t["shots"]:
+              f0, f1 = round(s["t0"] * fps), round(s["t1"] * fps); n = max(1, math.ceil((f1 - f0) / 48))
+              cut = [f0 + round((f1 - f0) * k / n) for k in range(n + 1)]
+              for k in range(n):
+                  seg.append({"id": f"{s['id']}{'abcdefghij'[k]}", "shot": s["id"], "t0": round(cut[k] / fps, 6), "t1": round(cut[k + 1] / fps, 6), "frames": cut[k + 1] - cut[k]})
+          json.dump(seg, open("film/segments.json", "w"), indent=1)
+          g = [[] for _ in range(4)]; load = [0] * 4
+          for s in sorted(seg, key=lambda s: -s["frames"]):
+              i = load.index(min(load)); g[i].append(s["id"]); load[i] += s["frames"] + 12
           print("groups=" + json.dumps([{"g": f"r{k + 1}", "ids": " ".join(x)} for k, x in enumerate(g) if x]))
           PY
           cat "$GITHUB_OUTPUT"
@@ -165,7 +181,7 @@ jobs:
           set -euo pipefail
           cp "$FS/index.html" "$FS/scene.js" film/
           ln -sfn "$PWD/kit/cine3d/opus3d" film/_kit
-          LIB=$PWD/lemo bash "$FS/render3d.sh" film shots "${{ matrix.group.ids }}" 1920x1080 3 | tee -a "$GITHUB_STEP_SUMMARY"
+          LIB=$PWD/lemo bash "$FS/render3d.sh" film shots "${{ matrix.group.ids }}" 1920x1080 2 | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: {name: "tq3d-shots-${{ matrix.group.g }}", path: shots/, retention-days: 3, overwrite: true}
 
