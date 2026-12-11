@@ -75,7 +75,7 @@ jobs:
           json.dump(r, open("plan/request.json", "w", encoding="utf-8"), ensure_ascii=False)
           P = json.load(open(f"skills/film-studio/cine3d/shorts/series/{r['series']}.json", encoding="utf-8"))
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"no={r['no']}\nmusic={P['music']}\n")
+              f.write(f"no={r['no']}\nmusic={P['music']}\nsouth={'--south' if 'Nam Bộ' in P.get('region', '') else ''}\n")
           print(json.dumps(r, ensure_ascii=False))
           PY
       - name: Reuse the script of run ${{ inputs.reuse_run }} (no API call)
@@ -104,9 +104,9 @@ jobs:
           PY=$HOME/.local/share/vieneu-tts/venv/bin/python
           python3 -I "$SH/prep_shorts.py" lines plan/script.json plan/lines.json
           $PY -I ~/.claude/skills/vieneu-tts/scripts/vntts.py lines plan/lines.json plan/voice
-          $PY "$SH/voice_qa.py" plan/lines.json plan/voice plan/voice_qa0.json
+          $PY "$SH/voice_qa.py" plan/lines.json plan/voice plan/voice_qa0.json ${{ steps.req.outputs.south }}
           $PY "$SH/fix_voices.py" plan/lines.json plan/voice plan/voice_qa0.json
-          $PY "$SH/voice_qa.py" plan/lines.json plan/voice plan/voice_qa.json
+          $PY "$SH/voice_qa.py" plan/lines.json plan/voice plan/voice_qa.json ${{ steps.req.outputs.south }}
           $PY -I "$SH/prep_shorts.py" timeline plan/script.json plan/voice film
           cp plan/script.json plan/usage.json plan/request.json plan/voice_qa.json film/
       - id: groups
