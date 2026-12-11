@@ -43,7 +43,8 @@ Never run two generations at once on one machine: each one already uses every co
    for drawing style only").
 4. Text in pictures: none. Add Vietnamese titles, captions and speech balloons in the editor (Lemo, Remotion,
    HyperFrames, ffmpeg): the model cannot spell Vietnamese reliably.
-5. References are downscaled to 768 px (`--ref-max`) before use: each reference adds its pixels to the work.
+5. References are downscaled to 512 px (`--ref-max`, measured enough to keep the character) before use: each
+   reference adds its pixels to the work.
 
 ## With Lemo-Opuscar (styles marked ✦)
 

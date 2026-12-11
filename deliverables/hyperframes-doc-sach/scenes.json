@@ -1,0 +1,7 @@
+[
+ {"head": "Đọc sách mỗi ngày?", "pills": ["3 thói quen nhỏ"]},
+ {"kicker": "Thói quen 1", "count": 10, "count_label": "trang", "head": "mỗi tối", "sub": "Đều đặn quan trọng hơn số lượng"},
+ {"kicker": "Thói quen 2", "head": "Đặt sách nơi dễ thấy", "pills": ["đầu giường", "bàn làm việc"]},
+ {"kicker": "Thói quen 3", "head": "Tắt thông báo", "sub": "20 phút tập trung"},
+ {"kicker": "Sau 1 tháng", "count": 300, "count_label": "trang", "head": "Bắt đầu tối nay!"}
+]

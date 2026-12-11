@@ -1,0 +1,9 @@
+[
+ {"t": 0.15, "sfx": "page", "db": -4},
+ {"t": 7.2, "sfx": "bell", "db": -3},
+ {"t": 18.3, "sfx": "whoosh", "db": -8},
+ {"t": 21.95, "sfx": "chime", "db": -12},
+ {"t": 32.3, "sfx": "brush", "db": 2},
+ {"t": 35.65, "sfx": "brush", "db": 2},
+ {"t": 50.7, "sfx": "chime", "db": -8}
+]

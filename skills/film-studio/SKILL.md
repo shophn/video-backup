@@ -41,7 +41,7 @@ description: Director and production manager for Vietnamese YouTube films made o
    follows the narration, never the other way round.
 5. **Pictures per scene**, in a queue, one heavy job at a time (images: one at a time; Manim/Lemo/HyperFrames:
    2–3 workers). Set each scene's status as it passes its own QA.
-6. **Assemble**: `scripts/assemble.sh parts.txt narration.wav narration.srt out.mp4 [music.wav] [-20] [sfx.wav]` →
+6. **Assemble**: `scripts/assemble.sh parts.txt narration.wav narration.srt out.mp4 [music.wav] [-12] [sfx.wav]` (music dB: -12 for acestep-music beds) →
    −14 LUFS, music ducked under the voice and running to the end of the picture, sound effects on top (not
    ducked), soft subtitles. Thumbnail from a key frame.
 7. **QA gate** (all must pass before upload; `python3 -I scripts/qa_film.py film.mp4 --expect <seconds> --tail <end card s>`

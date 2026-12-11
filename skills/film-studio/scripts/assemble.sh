@@ -1,11 +1,13 @@
 #!/bin/bash
-# assemble.sh <parts.txt> <narration.wav> <narration.srt> <out.mp4> [music.wav|""] [music_db=-20] [sfx.wav]
+# assemble.sh <parts.txt> <narration.wav> <narration.srt> <out.mp4> [music.wav|""] [music_db=-12] [sfx.wav]
+# music_db -12 suits acestep-music beds (-18 LUFS): the music sits about 14 dB under the voice in pauses and
+# dips another 8-10 dB while someone speaks. Use about -20 for a bed mastered loud (-14 LUFS or more).
 # Joins scene parts listed in parts.txt (one path per line, in order; all the same size, fps and codec) without
 # re-encoding, puts the narration (and a music bed ducked under it, via vieneu-tts mix.sh) mastered to -14 LUFS,
 # and soft Vietnamese subtitles. The video keeps its full length. An sfx stem (sfx_track.py) is added after the
 # ducking, so effects are never ducked, then a limiter keeps the true peak at -1.5 dBFS.
 set -euo pipefail
-LIST=$1; VO=$2; SRT=$3; OUT=$4; MUSIC=${5:-}; MDB=${6:--20}; SFX=${7:-}
+LIST=$1; VO=$2; SRT=$3; OUT=$4; MUSIC=${5:-}; MDB=${6:--12}; SFX=${7:-}
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 while IFS= read -r p; do [ -n "$p" ] && echo "file '$(realpath "$p")'"; done < "$LIST" > "$tmp/list.txt"
 ffmpeg -v error -y -f concat -safe 0 -i "$tmp/list.txt" -c copy "$tmp/video.mp4"

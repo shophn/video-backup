@@ -48,8 +48,8 @@ t("T2-08", "2", "Đạo diễn", "vercel-labs/skills", "https://github.com/verce
   "Có", "SKIP", "SKIP", "-", "-", "Telemetry bật mặc định; khuyến khích cài skill bên thứ ba")
 # Task 2: motion
 t("T2-09", "2", "Dựng/hoạt hình", "HyperFrames (HeyGen)", "https://github.com/heygen-com/hyperframes",
-  "CLI 0.10.33", "Apache-2.0", "Có", "INSTALL", "@HF_STATUS@", "skill hyperframes-kinetic (CLI ghim, telemetry tắt)",
-  "@HF_TEST@", "Không cài skill /hyperframes của họ (lệnh usage đọc token Claude); chặn usage/share/publish")
+  "CLI 0.10.33", "Apache-2.0", "Có", "INSTALL", "PASS", "skill hyperframes-kinetic (CLI ghim, telemetry tắt)",
+  "Shorts 9:16 và 16:9 31,2 s: render 26–41 s, RAM 1,8 GB; QA PASS 9/9 sau khi thêm chuyển động chậm (bản đầu đứng hình 4,4 s)", "Không cài skill /hyperframes của họ (lệnh usage đọc token Claude); chặn usage/share/publish")
 t("T2-10", "2", "Dựng/hoạt hình", "Remotion skills", "https://github.com/remotion-dev/skills", "95b307d6",
   "Remotion License", "Miễn phí cho cá nhân/công ty ≤ 3 người", "INSTALL", "PASS",
   "9 skill remotion-* (bỏ upgrade, license, elements, maps, saas)",
@@ -102,7 +102,7 @@ t("T4-06", "4", "Sản xuất", "40 phim đang chạy + tải Google Drive", "-"
 t("T5-01", "5", "Giọng đọc", "chatterbox", "https://github.com/resemble-ai/chatterbox", "ab55923 (v0.1.2)", "MIT",
   "Có (watermark)", "SKIP", "SKIP", "-", "-", "Không có tiếng Việt; dự án đã ngừng")
 t("T5-02", "5", "Âm nhạc", "ACE-Step 1.5 (qua acestep.cpp)", "https://github.com/ACE-Music/ACE-Step-1.5",
-  "1.5 / acestep.cpp 973517b", "MIT", "Có", "INSTALL", "@AS_STATUS@", "skill acestep-music", "@AS_TEST@",
+  "1.5 / acestep.cpp 973517b", "MIT", "Có", "INSTALL", "PASS", "skill acestep-music", "Nhạc 57 s cho pilot và 31 s cho Shorts, 4,6–4,9 s mỗi giây nhạc sau bản vá luồng (trước 9,6 s); sửa lỗi nhạc kết thúc sớm",
   "Bản Python cần 12–13 GB RAM và CUDA; bản C++ chạy CPU")
 t("T5-03", "5", "Âm thanh", "pydub", "https://github.com/jiaaro/pydub", "505ea50 (0.25.1)", "MIT", "Có", "SKIP",
   "SKIP", "-", "-", "Trùng với ffmpeg mix.sh đã có")
@@ -111,6 +111,10 @@ t("T5-04", "5", "Âm thanh", "soundbox (Mirli)", "https://github.com/HamSanders/
   "Thư viện 11.134 hiệu ứng (Mirli Sound Licence v1) dùng được cho SFX sau này")
 t("T5-05", "5", "Âm thanh", "Nhạc nền tự giảm khi có lời (ducking)", "-", "vieneu-tts mix.sh", "-", "Có", "INSTALL",
   "PASS", "vieneu-tts/scripts/mix.sh", "Nhạc giảm ~8–10 dB khi có giọng, master −14 LUFS", "-")
+t("T5-06", "5", "Kiểm thử", "Pilot 60 s 'Tí và Văn Miếu' (Comic History)", "deliverables/ti-va-van-mieu-pilot",
+  "-", "-", "Có", "TEST", "PASS", "film-studio + sdcpp-image + vieneu-tts + acestep-music + SFX",
+  "57,0 s 1080p: 2 giọng, nhân vật nhất quán 3 cảnh, nhạc ducking, 7 SFX, −14,0 LUFS, peak −1,7 dB; qa_film.py PASS 9/9",
+  "Chữ thư pháp trên giấy đỏ là chữ giả; kiến trúc Khuê Văn Các gần đúng")
 # Task 6 and voice extras
 t("T6-01", "6", "Giọng đọc", "AIEV offline-voice", "https://github.com/notivn/AIEV", "e40fe03", "-", "-", "DOC-ONLY",
   "DOC-ONLY", "-", "Bài học dùng lại trong vieneu-tts (ghi công trong NOTICE)", "Gắn chặt với server riêng của AIEV")
@@ -134,13 +138,13 @@ SK = [
       engine="install.sh (build + 8,7 GB model, SHA-256)", size="8,7 GB / ~5 GB", status="PASS",
       use="Nhân vật nhất quán, cảnh, manga/comic, thay Codex cho Lemo", hook="Có"),
  dict(skill="acestep-music", kind="Âm nhạc", source="repo skills/acestep-music; acestep.cpp 973517b",
-      engine="install.sh (build + 4,4 GB model, SHA-256)", size="4,4 GB", status="@AS_STATUS@",
+      engine="install.sh (build + 4,4 GB model, SHA-256)", size="4,4 GB", status="PASS",
       use="Nhạc nền không lời theo mô tả, đúng độ dài", hook="Có"),
  dict(skill="manim-science", kind="Hoạt hình", source="repo skills/manim-science; manim 0.22.1",
       engine="install.sh (uv tool + cairo/pango)", size="~300 MB / 0,7 GB", status="PASS",
       use="Video khoa học, công thức, đồ thị", hook="Có"),
  dict(skill="hyperframes-kinetic", kind="Chữ động", source="repo skills/hyperframes-kinetic; hyperframes 0.10.33",
-      engine="install.sh (npm, ~28 MB)", size="~30 MB / 1,5 GB mỗi worker", status="@HF_STATUS@",
+      engine="install.sh (npm, ~28 MB)", size="~30 MB / 1,5 GB mỗi worker", status="PASS",
       use="Shorts dạng chữ, listicle, tiêu đề, 9:16 an toàn", hook="Có"),
  dict(skill="whiteboard-vi", kind="Whiteboard", source="repo skills/whiteboard-vi (bọc srt-whiteboard-animation)",
       engine="prepare_env.py của skill gốc (~590 MB)", size="~590 MB / 0,8 GB mỗi cảnh", status="PASS",
@@ -178,8 +182,20 @@ BM = [
       evidence="pilot/voice/qa_report.md (máy đang tạo ảnh song song)"),
  dict(tool="film-studio kenburns", job="6 đoạn chuyển động máy quay 1280×720 (nice 19)", out_s=57.0, wall_s=124.14, cpu=None, ram_mb=None,
       evidence="pilot/parts"),
- @BM_MUSIC@
- @BM_HF@
+ dict(tool="acestep-music", job="Nhạc 45 s chỉ DiT, 2 luồng (bản gốc)", out_s=47, wall_s=449.26, cpu=194, ram_mb=3411,
+      evidence="music/bench_dit.json"),
+ dict(tool="acestep-music", job="Nhạc 45 s, LM 0.6B rồi DiT, 2 luồng (bản gốc)", out_s=44.64, wall_s=526.08, cpu=None, ram_mb=3411,
+      evidence="music/bench_lm.json + bench_synth.json (34,54 + 491,54 s)"),
+ dict(tool="acestep-music", job="Nhạc dân gian pilot (tạo 66 s), 4 luồng (đã vá)", out_s=66, wall_s=305.69, cpu=376, ram_mb=3427,
+      evidence="pilot/bench_bed2.json"),
+ dict(tool="acestep-music", job="Nhạc lo-fi Shorts (tạo 36 s), 4 luồng (đã vá)", out_s=36, wall_s=174.92, cpu=373, ram_mb=3230,
+      evidence="hf/bench_bed.json"),
+ dict(tool="film-studio assemble", job="Ghép 6 đoạn + giọng + nhạc ducking + SFX + master + phụ đề", out_s=57.0, wall_s=8.82, cpu=93, ram_mb=96,
+      evidence="pilot/bench_assemble.json"),
+ dict(tool="hyperframes-kinetic", job="Render Shorts 9:16 có chuyển động chậm, 2 worker", out_s=31.2, wall_s=37.1, cpu=288, ram_mb=1805,
+      evidence="hf/bench_v2render916.json"),
+ dict(tool="hyperframes-kinetic", job="Render 16:9 có chuyển động chậm, 2 worker", out_s=31.2, wall_s=40.19, cpu=269, ram_mb=1843,
+      evidence="hf/bench_v2render169.json"),
 ]
 
 LEG = {"PASS": "Đã cài và chạy thử thực tế đạt", "FAIL": "Chạy thử nhưng không đạt chất lượng sản xuất",

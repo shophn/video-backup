@@ -119,7 +119,7 @@ def main():
     ap.add_argument("--seed", type=int)
     ap.add_argument("--steps", type=int, default=4)
     ap.add_argument("--size", help="WxH in pixels, multiples of 16 (overrides --aspect's size)")
-    ap.add_argument("--ref-max", type=int, default=768,
+    ap.add_argument("--ref-max", type=int, default=512,
                     help="downscale references to this long side first (each reference adds its pixels to the work)")
     ap.add_argument("--threads", type=int, default=int(os.environ.get("SDCPP_THREADS", "0")) or os.cpu_count())
     ap.add_argument("--retries", type=int, default=1)

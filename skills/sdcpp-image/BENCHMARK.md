@@ -26,7 +26,7 @@ What it means for planning:
   5 hours of image time: run it as an overnight queue, one image at a time, and reuse pictures with camera moves
   (`film-studio/scripts/kenburns.sh`) and crops.
 - A reference image adds tokens: a 768×432 scene with a 512-px reference costs about as much as a 1024×576 image
-  without one. Keep `--ref-max 512` (the default 768 is slower and not needed for identity).
+  without one. `--ref-max` defaults to 512: a bigger reference is slower and not needed for identity.
 - Peak RAM stays near 5 GB, so other light work (voice, Manim, HyperFrames checks) can run alongside, but every
   other CPU job slows the image down by about the share of CPU it takes.
 

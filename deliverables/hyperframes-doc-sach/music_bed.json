@@ -1,0 +1,25 @@
+{
+ "file": "bed.wav",
+ "caption": "upbeat lo-fi hip hop, mellow keys, vinyl texture, head-nodding groove, instrumental, no vocals",
+ "duration_s": 31.2,
+ "seed": 7,
+ "steps": 8,
+ "planner_lm": null,
+ "dit": "acestep-v15-turbo-Q8_0.gguf",
+ "engine": "acestep.cpp 973517b",
+ "licence": "ACE-Step 1.5 weights MIT; acestep.cpp MIT; output may be used commercially",
+ "lufs": -17.2,
+ "true_peak_dbfs": -2.0,
+ "mean_volume_db": -19.3,
+ "ending_mean_db": -19.4,
+ "generated_s": 36,
+ "tries": [
+  {
+   "seed": 7,
+   "music_ends_s": 32.6
+  }
+ ],
+ "looped": false,
+ "wall_s": 174.3,
+ "qa": "PASS"
+}

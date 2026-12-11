@@ -17,7 +17,7 @@ bash ~/.claude/skills/hyperframes-kinetic/scripts/install.sh   # hyperframes@0.1
 Needs Node ≥ 22.19, ffmpeg, a headless Chrome (the Playwright one in `/opt/pw-browsers` is found automatically)
 and the Inter fonts (`apt-get install -y fonts-inter` if `vendor.sh` says they are missing).
 
-## Make a video (5 steps)
+## Make a video (6 steps)
 
 ```bash
 K=~/.claude/skills/hyperframes-kinetic/scripts
@@ -32,7 +32,9 @@ bash $K/vendor.sh proj
 (cd proj && $K/hf.sh check . && $K/hf.sh snapshot . --frames 6 -o snaps)
 # 5. render, then master to -14 LUFS with soft Vietnamese subtitles
 (cd proj && $K/hf.sh render . -o ../render.mp4 --workers 2 --quality delivery)
-bash $K/finish.sh render.mp4 voice/narration.srt final.mp4
+bash $K/finish.sh render.mp4 voice/narration.srt final.mp4 [bed.wav]
+# 6. QA gate: must end with PASS
+python3 -I ~/.claude/skills/film-studio/scripts/qa_film.py final.mp4 --expect <seconds>
 ```
 
 `scenes.json` (one object per paragraph, every key optional; see `examples/doc-sach-scenes.json`):
@@ -63,6 +65,9 @@ shelf, a crossed-out bell, counters).
 - Never put a CSS `transform` on an element GSAP animates (check fails with `gsap_css_transform_conflict`): use
   `tl.fromTo` or `gsap.set`. GSAP's `scaleX` replaces a CSS `rotate`, so set rotation with `gsap.set` too.
 - Frame 0 must show something (it is the thumbnail): the first scene's headline starts visible.
+- Never let the picture stand still while the voice talks: `kinetic.py` gives each scene's `.stage` a slow 4 % push
+  (more would leave the 9:16 safe area). Run `film-studio/scripts/qa_film.py` on the final file; it fails on a
+  picture held still for 4 s or more.
 - The audio clip's `data-duration` is the narration's real end, the composition 0.6 s longer.
 - Remaining check warnings `timeline_track_too_dense` and `nested_structure_needs_subcomposition` are about the
   Studio timeline view only; they don't change the render.
@@ -77,8 +82,8 @@ skills (`/hyperframes` tells agents to run `hyperframes usage`, which reads the 
 
 ## Speed (measured, 4-core CPU, no GPU)
 
-See `BENCHMARK.md`. A 31 s 1080p video: build < 1 s, check about 1 min, render a few minutes with `--workers 2`
-(each worker needs ~1.5 GB RAM; use 3 at most on 16 GB).
+See `BENCHMARK.md`. A 31 s 1080p video: build < 1 s, check about 1 min, render 26–41 s with `--workers 2`
+(about real time; the whole render needs ~1.8 GB RAM; use 3 workers at most on 16 GB).
 
 ## Licences
 

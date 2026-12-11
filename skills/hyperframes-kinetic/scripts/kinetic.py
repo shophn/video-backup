@@ -91,7 +91,8 @@ def main():
         t_pill = sents[2]["start"] if len(sents) > 2 else s0 + d * 0.6
         hs = fit(head, usable, 3, 110 if tall else 160)
         words = "".join(f'<span class="w">{html.escape(w)}</span> ' for w in head.split())
-        parts = [f'<div class="clip" id="s{i}" data-start="{s0}" data-duration="{d}" data-track-index="0">']
+        parts = [f'<div class="clip" id="s{i}" data-start="{s0}" data-duration="{d}" data-track-index="0">',
+                 '<div class="stage">']
         if kicker:
             parts.append(f'<div class="kicker">{html.escape(kicker)}</div>')
         if "count" in sc:
@@ -102,10 +103,13 @@ def main():
             parts.append(f'<div class="sub">{html.escape(sub)}</div>')
         if pills:
             parts.append('<div class="pills">' + "".join(f'<span class="pill">{html.escape(x)}</span>' for x in pills) + "</div>")
-        parts.append("</div>")
+        parts.append("</div></div>")
         clips.append("\n    ".join(parts))
 
         q = f"#s{i}"
+        # a slow push for the whole scene: the picture never stands still while the voice talks (a held frame of
+        # 4 s or more reads as frozen and loses Shorts viewers); 4 % keeps the text inside the safe area
+        js.append(f'tl.fromTo("{q} .stage", {{scale:1}}, {{scale:1.04, duration:{d}, ease:"none"}}, {s0});')
         if i == 0:  # visible at 0 s, so the first frame (thumbnail) is never empty
             js.append(f'tl.fromTo("{q} .head", {{scale:1.08}}, {{scale:1, duration:0.8, ease:"power2.out"}}, {s0});')
         else:
@@ -136,6 +140,7 @@ def main():
 html, body {{ width:{W}px; height:{H}px; overflow:hidden; background:{th['ground']}; font-family:"InterV", sans-serif; color:{th['ink']}; }}
 #root {{ position:relative; width:{W}px; height:{H}px; }}
 .clip {{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:{pad[0]}px {pad[1]}px {pad[2]}px {pad[3]}px; text-align:center; }}
+.stage {{ display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; }}
 .kicker {{ font-size:{int(44 * k)}px; font-weight:800; color:{th['accent']}; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:28px; }}
 .head {{ font-weight:900; letter-spacing:-0.03em; line-height:1.02; }}
 .w {{ display:inline-block; }}

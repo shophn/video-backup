@@ -1,0 +1,60 @@
+{
+ "film": "Ba-thoi-quen-doc-sach_916.mp4",
+ "result": "PASS",
+ "failed": [],
+ "checks": {
+  "duration": {
+   "result": "PASS",
+   "value": 31.2,
+   "want": "31.2 s ±5%"
+  },
+  "video": {
+   "result": "PASS",
+   "value": "h264 1080x1920 30.00 fps",
+   "want": "even size, ≥ 24 fps"
+  },
+  "audio": {
+   "result": "PASS",
+   "value": "aac 48000 Hz 2 ch",
+   "want": "44.1/48 kHz"
+  },
+  "loudness": {
+   "result": "PASS",
+   "value": -13.9,
+   "want": "-14.0 ±1 LUFS"
+  },
+  "true_peak": {
+   "result": "PASS",
+   "value": -2.8,
+   "want": "≤ −1.0 dBTP"
+  },
+  "silence": {
+   "result": "PASS",
+   "value": "none",
+   "want": "no gap > 3 s"
+  },
+  "black": {
+   "result": "PASS",
+   "value": "none",
+   "want": "no black > 2.0 s"
+  },
+  "frozen": {
+   "result": "PASS",
+   "value": "none",
+   "want": "no still picture > 4.0 s"
+  },
+  "subtitles": {
+   "result": "PASS",
+   "value": [
+    "vie"
+   ],
+   "want": "a soft subtitle stream"
+  }
+ },
+ "reminders": [
+  "Vietnamese text on screen spelt right",
+  "facts and dates checked",
+  "credits line for models, voices and music (each skill's NOTICE.md)",
+  "YouTube 'altered or synthetic content' box when a generated scene looks real"
+ ]
+}

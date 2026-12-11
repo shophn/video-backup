@@ -1,0 +1,25 @@
+{
+ "file": "bed.wav",
+ "caption": "traditional Vietnamese folk instrumental, dan tranh zither and bamboo flute, gentle, peaceful, warm, storytelling",
+ "duration_s": 57.0,
+ "seed": 42,
+ "steps": 8,
+ "planner_lm": null,
+ "dit": "acestep-v15-turbo-Q8_0.gguf",
+ "engine": "acestep.cpp 973517b",
+ "licence": "ACE-Step 1.5 weights MIT; acestep.cpp MIT; output may be used commercially",
+ "lufs": -17.2,
+ "true_peak_dbfs": -2.0,
+ "mean_volume_db": -19.9,
+ "ending_mean_db": -20.9,
+ "generated_s": 66,
+ "tries": [
+  {
+   "seed": 42,
+   "music_ends_s": 58.33
+  }
+ ],
+ "looped": false,
+ "wall_s": 304.8,
+ "qa": "PASS"
+}

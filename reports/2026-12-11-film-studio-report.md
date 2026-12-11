@@ -12,15 +12,16 @@ Ngày 2026-12-11 · Máy: cloud container 4 vCPU (AVX-512 VNNI), RAM 16 GB, khô
 |---|---|---|---|---|
 | `film-studio` | Đạo diễn, chọn chuỗi công cụ theo loại phim, phim nhiều tập, checkpoint, QA, ghép, SFX | FFmpeg + các skill dưới | mã riêng + mẫu DirectorSKILL (MIT) | **PASS**: pilot 60 s "Tí và Văn Miếu" (mục 5) |
 | `vieneu-tts` | Giọng tiếng Việt, nhiều vai, SRT, ducking | VieNeu-TTS v3 Turbo | Apache-2.0 | **PASS** (báo cáo riêng) |
-| `sdcpp-image` | Ảnh, nhân vật nhất quán, manga/comic, thay Codex cho Lemo | stable-diffusion.cpp master-1221-9e2415c + FLUX.2 [klein] 4B Q8_0 | MIT + Apache-2.0 | @SD_RESULT@ |
-| `acestep-music` | Nhạc nền không lời đúng độ dài | acestep.cpp 973517b + ACE-Step 1.5 turbo | MIT | @AS_RESULT@ |
+| `sdcpp-image` | Ảnh, nhân vật nhất quán, manga/comic, thay Codex cho Lemo | stable-diffusion.cpp master-1221-9e2415c + FLUX.2 [klein] 4B Q8_0 | MIT + Apache-2.0 | **PASS**: character sheet + 3 cảnh giữ đúng nhân vật, 843–916 s/ảnh |
+| `acestep-music` | Nhạc nền không lời đúng độ dài | acestep.cpp 973517b + ACE-Step 1.5 turbo | MIT | **PASS**: nhạc dân gian 57 s cho pilot, lo-fi 31 s cho Shorts |
 | `manim-science` | Khoa học, công thức, đồ thị | Manim Community 0.22.1 + Typst | MIT | **PASS**: video 38,9 s 1080p30 render 26,97 s |
-| `hyperframes-kinetic` | Chữ động, Shorts 9:16, listicle | HyperFrames CLI 0.10.33 + GSAP 3.15.0 | Apache-2.0, GSAP Standard (miễn phí) | @HF_RESULT@ |
+| `hyperframes-kinetic` | Chữ động, Shorts 9:16, listicle | HyperFrames CLI 0.10.33 + GSAP 3.15.0 | Apache-2.0, GSAP Standard (miễn phí) | **PASS**: 31,2 s 16:9 và 9:16, QA 9/9 |
 | `whiteboard-vi` | Vẽ tay tiếng Việt (bọc skill gốc) | srt-whiteboard-animation 696a724 | MIT | **PASS**: QA 17/17 (báo cáo riêng) |
 | `srt-whiteboard-animation` | Engine vẽ tay, giữ nguyên bản | geeklee v1.0.0 | MIT | **PASS** |
 | `remotion-*` (9 skill) | Dựng video React, phụ đề | remotion-dev/skills 95b307d6, Remotion 4.0.549 | Remotion License (miễn phí ≤ 3 người) | **PASS**: 62,74 s render 55,74 s |
 
-Tổng kết 38 hạng mục trong `MASTER_MATRIX.xlsx`: @MATRIX_SUMMARY@.
+Tổng kết 39 hạng mục trong `MASTER_MATRIX.xlsx`: PASS 14, FAIL 1, BLOCKED 3, PARTIAL 1, SKIP 12, DOC-ONLY 8
+(mỗi PASS có file, thời gian và số đo trong sheet Benchmarks).
 
 ## 2. Kiểm kê trước và sau khi cài
 
@@ -81,12 +82,12 @@ Tổng kết 38 hạng mục trong `MASTER_MATRIX.xlsx`: @MATRIX_SUMMARY@.
 
 | Công cụ | Video mẫu | Thời lượng | Kết quả |
 |---|---|---|---|
-| film-studio + sdcpp-image + vieneu-tts + acestep-music + SFX | Pilot Comic History "Tí và Văn Miếu" 16:9 | @PILOT_DUR@ | @PILOT_QA@ |
-| hyperframes-kinetic | "Ba thói quen đọc sách" 16:9 và Shorts 9:16 | @HF_DUR@ | @HF_QA@ |
+| film-studio + sdcpp-image + vieneu-tts + acestep-music + SFX | Pilot Comic History "Tí và Văn Miếu" 16:9 | 57,0 s | PASS 9/9 (`qa_film.py`), bản 1080p và 720p |
+| hyperframes-kinetic | "Ba thói quen đọc sách" 16:9 và Shorts 9:16 | 31,2 s | PASS 9/9 cả hai khổ |
 | manim-science | "Vì sao bầu trời màu xanh" 1080p30 | 38,9 s | PASS |
 | whiteboard-vi | "Tại sao bầu trời có màu xanh?" 16:9 và 9:16 | 38,9 s | PASS 17/17 |
 | Remotion + vieneu-tts | Mẫu 3 giọng 960×540 | 62,74 s | PASS |
-| acestep-music | Nhạc lo-fi 45 s; nhạc dân gian 57 s cho pilot | @AS_DUR@ | @AS_QA@ |
+| acestep-music | Nhạc lo-fi 45 s; nhạc dân gian 57 s cho pilot | 45 s; 57,0 s; 31,2 s | PASS (sau khi sửa lỗi nhạc tắt sớm) |
 
 **Pilot "Tí và Văn Miếu"** (thử nhân vật nhất quán Task 4 và video 60 giây Task 5):
 - Kịch bản 5 đoạn, 2 giọng: người dẫn Thanh Bình, Tí do Quỳnh Anh đọc. Nội dung: Văn Miếu xây năm 1070 thời Lý
@@ -96,8 +97,22 @@ Tổng kết 38 hạng mục trong `MASTER_MATRIX.xlsx`: @MATRIX_SUMMARY@.
   quần kaki, dép ở cả 3 cảnh. Cảnh 3: chữ thư pháp trên giấy đỏ là chữ giả (model không viết được chữ thật).
 - Chuyển động máy quay: 6 đoạn, tổng 57,0 s, render 124 s.
 - Âm thanh: nhạc nền dân gian (đàn tranh, sáo trúc) tạo bằng acestep-music, tự giảm khi có lời; 7 hiệu ứng (lật trang,
-  chuông, gió lướt, chuông gió, bút lông) đặt vào chỗ nghỉ giữa câu; master @PILOT_LUFS@.
-- File: `deliverables/ti-va-van-mieu-pilot/`.
+  chuông, gió lướt, chuông gió, bút lông) đặt vào chỗ nghỉ giữa câu; master −14,0 LUFS, true peak −1,7 dBTP, phụ đề mềm tiếng Việt.
+- File: `deliverables/ti-va-van-mieu-pilot/` (bản 720p, kịch bản, ảnh, QA, `make_pilot.sh` dựng lại toàn bộ).
+  Mẫu chữ động: `deliverables/hyperframes-doc-sach/`.
+
+**Lỗi tìm ra khi chạy thử và đã sửa trong skill:**
+- acestep.cpp gốc chỉ dùng 2/4 nhân (tưởng máy có hyper-threading). Bản vá một dòng lúc build (`ACESTEP_THREADS`)
+  làm nhạc nhanh khoảng 2 lần: 4,6–4,9 s máy cho mỗi giây nhạc thay vì 9,6 s.
+- Nhạc ACE-Step tự kết thúc sớm: bản nhạc pilot đầu tiên im từ giây 50 (−83 dB dưới thẻ kết). `music.py` nay tạo
+  dư 15 %, cắt đúng độ dài, kiểm vài giây cuối còn nhạc (> −45 dB), thử seed khác, cuối cùng mới lặp có crossfade.
+- Nhạc ở −20 dB gần như không nghe thấy (thấp hơn giọng khoảng 22 dB). Mặc định ghép nay là −12 dB: nhạc khoảng
+  −31 dB, giọng −16,5 dB.
+- Video chữ động trượt QA vì một tiêu đề đứng yên 4,4 s. `kinetic.py` nay đẩy chậm 4 % mỗi cảnh.
+- Thêm `film-studio/scripts/qa_film.py`: QA gate tự động (thời lượng, khung hình, âm thanh, −14 ±1 LUFS, peak,
+  đoạn đen, đứng hình, im lặng, phụ đề), ghi `FILM.qa.json`, chỉ thoát 0 khi tất cả PASS.
+- Ảnh tham chiếu mặc định đổi thành 512 px, đúng mức đã dùng khi thử thật (nhân vật giữ đúng ở cả 3 cảnh); bật
+  flash attention cho ảnh giống hệt và không nhanh hơn.
 
 ## 6. Benchmark (CPU 4 nhân, đo bằng wall clock, CPU %, RAM đỉnh)
 
@@ -107,16 +122,20 @@ Tổng kết 38 hạng mục trong `MASTER_MATRIX.xlsx`: @MATRIX_SUMMARY@.
 | Ảnh 1024×576 không tham chiếu | 1 ảnh | 740,3 s | 370 % | 4 870 MB |
 | Ảnh 768×432 + tham chiếu 512 | 1 ảnh | 843–916 s | 304–349 % | 5 111–5 117 MB |
 | Ảnh 768×432 + tham chiếu, bật flash attention | 1 ảnh, giống hệt ảnh không bật | 816,2 s (không nhanh hơn) | 351 % | 5 102 MB |
-| Build acestep.cpp | 2 binary | @AS_BUILD@ | | |
-| Nhạc 45 s, LM + DiT | 45 s | @AS_LMDIT@ | | @AS_RAM@ |
-| Nhạc 45 s, chỉ DiT (mặc định) | 45 s | @AS_DIT@ | | |
-| HyperFrames render 16:9 | 30,9 s video | @HF_RENDER@ | | |
+| Build acestep.cpp | 2 binary | 50,66 s | 238 % | 1 061 MB |
+| Nhạc 45 s, LM + DiT, 2 luồng (bản gốc) | 44,6 s | 34,54 s + 491,54 s | 166 % / 189 % | 3 411 MB |
+| Nhạc 45 s, chỉ DiT, 2 luồng (bản gốc) | 47 s | 449,26 s | 194 % | 3 411 MB |
+| Nhạc pilot, 4 luồng (sau bản vá) | tạo 66 s, cắt 57,0 s | 305,69 s | 376 % | 3 427 MB |
+| Nhạc Shorts, 4 luồng (sau bản vá) | tạo 36 s, cắt 31,2 s | 174,92 s | 373 % | 3 230 MB |
+| HyperFrames render 16:9 | 31,2 s video | 40,19 s | 269 % | 1 843 MB |
+| HyperFrames render 9:16 | 31,2 s video | 37,1 s | 288 % | 1 805 MB |
+| Ghép 6 đoạn + giọng + nhạc ducking + SFX + master + phụ đề | 57,0 s video | 8,82 s | 93 % | 0,1 GB |
 | Manim 1080p30 | 38,9 s video | 26,97 s | 178 % | 698 MB |
 | Whiteboard 1 cảnh 16:9 | 11,4 s video | 75,9 s | 99 % | 824 MB |
 | Remotion 960×540 | 62,74 s video | 55,74 s | 113 % | 2 833 MB |
 | Camera move (kenburns) 6 đoạn | 57,0 s video | 124 s (nice 19) | | |
 
-**Ước tính cho phim 10 phút** (một máy 4 nhân): giọng khoảng 6–10 phút kể cả QA; nhạc @AS_10MIN@; 20 ảnh khoảng
+**Ước tính cho phim 10 phút** (một máy 4 nhân): giọng khoảng 10–15 phút kể cả QA; nhạc khoảng 11 phút nếu lặp một bản 2 phút (khoảng 1 giờ nếu tạo 3 bản mới 3–4 phút); 20 ảnh khoảng
 5 giờ (chạy đêm, mỗi lần một ảnh); whiteboard khoảng 50 phút; Manim khoảng 7 phút; ghép và master vài phút. Phim
 30 phút nên chia 3 tập hoặc dùng lại ảnh với chuyển động máy quay.
 
@@ -182,7 +201,7 @@ Claude tự cài engine lần đầu, chạy nền, báo tiến độ và gửi 
    private.
 2. **Hook tự cài skill chỉ chạy cho phiên mới sau khi merge vào `main`.** Cần anh/chị đồng ý mở pull request.
 3. **Container bị xoá khi phiên kết thúc:** engine và model (khoảng 15 GB) phải tải lại ở phiên mới (tự động,
-   khoảng @REINSTALL_MIN@ phút). Muốn nhanh hơn: thêm setup script cho môi trường (không tốn phí).
+   chưa đo trọn một lần; build acestep.cpp 51 s, phần lớn thời gian là tải khoảng 15 GB model). Muốn nhanh hơn: thêm setup script cho môi trường (không tốn phí).
 4. **Remotion License:** miễn phí cho cá nhân và công ty ≤ 3 người; lớn hơn phải mua license.
 5. **40 phim đang chạy và tải lên Google Drive: BLOCKED.** Các phim này không chạy trong container này nên không có
    file để tải. Repo `video-youtube` cũng không truy cập được.

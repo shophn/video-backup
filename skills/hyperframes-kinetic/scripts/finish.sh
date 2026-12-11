@@ -1,9 +1,10 @@
 #!/bin/bash
-# finish.sh <render.mp4> <narration.srt> <out.mp4> [music.wav] [music_db=-20]
+# finish.sh <render.mp4> <narration.srt> <out.mp4> [music.wav] [music_db=-12]
+# music_db -12 suits acestep-music beds (-18 LUFS, about 14 dB under the voice in pauses); about -20 for a loud bed.
 # Masters the render's audio (the narration) to -14 LUFS / -1.5 dBTP, or with a music bed ducked under the voice
 # (vieneu-tts mix.sh), adds soft Vietnamese subtitles, keeps the video stream untouched and its full length.
 set -euo pipefail
-V=$1; SRT=$2; OUT=$3; MUSIC=${4:-}; MDB=${5:--20}
+V=$1; SRT=$2; OUT=$3; MUSIC=${4:-}; MDB=${5:--12}
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 if [ -n "$MUSIC" ]; then
   ffmpeg -v error -y -i "$V" -map 0:a:0 -ar 48000 "$tmp/vo.wav"
