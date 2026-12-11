@@ -60,13 +60,27 @@ def main():
     j = json.loads(m[m.rindex("{"):m.rindex("}") + 1])
     af = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}"
           f":measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true,aresample=48000")
-    wav = os.path.join(a.out, ".master.wav")
+    wav = os.path.join(a.out, ".master.wav"); m4a = os.path.join(a.out, ".master.m4a")
     sh("ffmpeg", "-y", "-loglevel", "error", "-i", a.mix, "-af", af, "-c:a", "pcm_s16le", wav)
+
+    def true_peak(f):
+        e = subprocess.run(["ffmpeg", "-nostats", "-i", f, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
+        return float(re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", e)[-1])
+
+    # AAC can push the true peak ~0.5 dB above the PCM master: encode the audio alone, measure it,
+    # and if it is above −1.2 dBTP pull the gain down (≤ 1 dB, so loudness stays inside −14 ±1) and encode again.
+    gain = 0.0
+    for _ in range(3):
+        sh("ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", f"volume={gain}dB", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", m4a)
+        tp = true_peak(m4a)
+        if tp <= -1.2 or gain <= -1.0:
+            break
+        gain = max(-1.0, gain - (tp + 1.3))
     color = ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
-    sh("ffmpeg", "-y", "-loglevel", "error", "-i", vid, "-i", wav, "-map", "0:v:0", "-map", "1:a:0",
+    sh("ffmpeg", "-y", "-loglevel", "error", "-i", vid, "-i", m4a, "-map", "0:v:0", "-map", "1:a:0",
        "-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(fps), "-fps_mode", "cfr",
        *color, "-vf", "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709",
-       "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", "-t", str(dur), mp4)
+       "-c:a", "copy", "-movflags", "+faststart", "-t", str(dur), mp4)
 
     # —— pictures: vertical poster from the hero's close-up, 16:9 thumbnail cropped around the face ——
     shots = tl["shots"]; pick = [s for s in shots if s["cam"] in (f"mcu:{tl['hero']}", f"push:{tl['hero']}")] or shots
