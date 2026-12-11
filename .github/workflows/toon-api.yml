@@ -1,0 +1,153 @@
+name: Toon film (screenplay by the Claude API)
+
+# One Toon Universe episode (1920x1080, 10-15 min) from a request file: the Claude API writes the screenplay with
+# the owner's own writer (toon/pipeline/write_screenplay.py, one call + at most one repair; one length-fit call if
+# the timeline falls outside 615-885 s), then the free pipeline renders it (Lemo-Opuscar, Kokoro, FFmpeg).
+# Owner approval for the Claude API: chat of 2026-12-11 ("bạn cứ dùng API"); no other paid API or AI service.
+# Results are a plain artifact (3 days); the owner chose to keep them public (chat of 2026-12-11).
+# Trigger: push films/toon/requests/<ID>.json, or run it by hand with the ID.
+on:
+  push:
+    paths: ["films/toon/requests/*.json"]
+  workflow_dispatch:
+    inputs:
+      id: { description: "Request ID (films/toon/requests/<ID>.json)", required: true }
+
+concurrency: { group: toon-api, cancel-in-progress: false }
+permissions: { contents: read }
+
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      KIT: ${{ github.workspace }}/../toonkit
+      KIT_SHA: 6813d3ee9335423e982687ff9f12f7da1eb83734
+      LEMO: ${{ github.workspace }}/../lemo-opuscar
+      LEMO_REF: 439b98af
+      TOON_EPISODES: ${{ github.workspace }}/../w/episodes
+      TOON_WORK: ${{ github.workspace }}/../w/work
+      WORKERS: "3"
+      FPS: "30"
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2, persist-credentials: false }
+      - name: Which request
+        id: req
+        env: { IN_ID: "${{ github.event.inputs.id }}" }
+        run: |
+          set -eu
+          if [ -n "${IN_ID:-}" ]; then f="films/toon/requests/$IN_ID.json"
+          else f=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'films/toon/requests/*.json' | head -1); fi
+          [ -n "$f" ] && [ -f "$f" ] || { echo "no request file changed"; echo "id=" >> "$GITHUB_OUTPUT"; exit 0; }
+          id=$(python3 -c "import json,re,sys;i=json.load(open(sys.argv[1]))['id'];assert re.fullmatch(r'[A-Z]{2}-\d{2}',i);print(i)" "$f")
+          echo "id=$id" >> "$GITHUB_OUTPUT"; echo "file=$f" >> "$GITHUB_OUTPUT"; echo "request $id"
+      - uses: actions/setup-python@v5
+        if: steps.req.outputs.id != ''
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        if: steps.req.outputs.id != ''
+        with: { node-version: "22" }
+      - name: Toon kit (public, pinned)
+        if: steps.req.outputs.id != ''
+        run: |
+          set -eu
+          git init -q "$KIT" && cd "$KIT"
+          git fetch -q --depth 1 https://github.com/thuexemayhanoi/video-youtube.git "$KIT_SHA" && git checkout -q FETCH_HEAD
+          git log --oneline -1
+      - name: Restore tools
+        if: steps.req.outputs.id != ''
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ github.workspace }}/../lemo-opuscar
+            ~/.cache/ms-playwright
+            ~/ffbin
+          key: toon-tools-${{ env.LEMO_REF }}-ff81-v1
+      - name: Lemo-Opuscar (MIT) + Kokoro voices + Chromium + FFmpeg 8.1
+        if: steps.req.outputs.id != ''
+        run: |
+          set -eu
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list* 2>/dev/null || true
+          if [ ! -f "$LEMO/core/tts/voices-v1.0.bin" ]; then
+            rm -rf "$LEMO"; git clone -q --filter=blob:none --no-checkout https://github.com/lemomo-ai/lemo-opuscar.git "$LEMO"
+            cd "$LEMO" && git sparse-checkout set --no-cone '/*' '!/styles/*/demo/' && git checkout -q "$LEMO_REF"
+            curl -fsSL --retry 5 -o core/tts/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+            curl -fsSL --retry 5 -o core/tts/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          fi
+          cd "$LEMO" && { [ -d node_modules ] || npm ci --omit=dev; }
+          [ -x "$LEMO/.venv/bin/python" ] || python -m venv "$LEMO/.venv"
+          "$LEMO/.venv/bin/pip" install -q numpy scipy soundfile soxr pillow fonttools kokoro-onnx
+          node node_modules/playwright-core/cli.js install --with-deps chromium >/dev/null
+          mkdir -p ~/ffbin && cd ~/ffbin
+          if [ ! -x ffmpeg ]; then
+            curl -fsSL --retry 5 --retry-all-errors -o ff.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz
+            tar -xJf ff.tar.xz --strip-components=2 --wildcards '*/bin/ffmpeg' '*/bin/ffprobe' && rm ff.tar.xz
+          fi
+          ./ffmpeg -version | head -1; echo "$HOME/ffbin" >> "$GITHUB_PATH"
+          pip install -q anthropic
+      - name: Screenplay (Claude API)
+        if: steps.req.outputs.id != ''
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ID: ${{ steps.req.outputs.id }}
+          REQ: ${{ github.workspace }}/${{ steps.req.outputs.file }}
+        run: |
+          set -eu; umask 077; mkdir -p "$TOON_EPISODES" "$TOON_WORK"
+          cd "$KIT"
+          python3 - "$REQ" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1])); m = json.load(open("toon/matrix.json"))
+          m = [x for x in m if x["ID"] != r["id"]]
+          names = {"scifi-toon": "Sci-Fi Sitcom Toon", "rubber-hose": "1930s Rubber Hose Cartoon",
+                   "midcentury-toon": "1950s Mid-century Cartoon", "cel-anime-80s": "80s Cel Anime"}
+          m.append({"ID": r["id"], "Phong cách": names[r["style"]], "Preset slug": r["style"], "English title": r["title"],
+                    "Primary keyword": r.get("primary_keyword", ""), "Secondary keywords": r.get("secondary_keywords", ""),
+                    "Audience": "English-speaking general audience", "Story engine": r.get("story_engine", "Comedy"),
+                    "Open logline": r["logline"], "Thumbnail concept": r.get("thumbnail", ""), "Phút": "10–15"})
+          json.dump(m, open("toon/matrix.json", "w"), ensure_ascii=False, indent=1)
+          PY
+          python3 -m toon.pipeline.write_screenplay "$ID"
+      - name: Film (make_episode.sh; one length fit by the API if needed)
+        if: steps.req.outputs.id != ''
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ID: ${{ steps.req.outputs.id }}
+        run: |
+          set -u; cd "$KIT"; L="$RUNNER_TEMP/build.log"; rc=0
+          show() { grep -E "^\[[0-9:]+\] $ID " "$L" | sed 's#/[^ ]*/##' | tail -n "${1:-40}" || true; }
+          sh toon/pipeline/make_episode.sh "$ID" > "$L" 2>&1 || rc=$?
+          if [ "$rc" = 4 ]; then
+            dur=$(grep -oE 'runtime [0-9]+s outside' "$L" | tail -1 | grep -oE '[0-9]+')
+            show 5; echo "runtime ${dur}s: one length fit"
+            python3 -m toon.pipeline.write_screenplay --fit "$ID" "$dur" && { rc=0; sh toon/pipeline/make_episode.sh "$ID" >> "$L" 2>&1 || rc=$?; }
+          fi
+          show 40
+          python3 -c "import json,sys;q=json.load(open(sys.argv[1]));print('QA',q['status'],sum(g['pass'] for g in q['gates']),'/',len(q['gates']));[print('FAIL',g['gate']) for g in q['gates'] if not g['pass']]" "$TOON_WORK/$ID/out/qa.json" 2>/dev/null || true
+          echo "exit $rc"; exit $rc
+      - name: Collect results and API cost
+        if: always() && steps.req.outputs.id != ''
+        env: { ID: "${{ steps.req.outputs.id }}" }
+        run: |
+          set -eu
+          O="$TOON_WORK/$ID/out"; mkdir -p "$O" result
+          cp "$RUNNER_TEMP/build.log" "$O/build.log" 2>/dev/null || true
+          cp "$TOON_EPISODES/$ID/screenplay.json" "$TOON_EPISODES/$ID/writer.json" "$O/" 2>/dev/null || true
+          for f in final.mp4 youtube_thumbnail.jpg thumbnail.jpg captions.en.srt metadata.md metadata.json qa.json qa-report.md chapters.txt screenplay.json writer.json build.log; do
+            [ -f "$O/$f" ] && cp "$O/$f" result/ || true
+          done
+          ls -la result
+          python3 - "$TOON_EPISODES/$ID/writer.json" >> "$GITHUB_STEP_SUMMARY" <<'PY' || true
+          import json, sys
+          w = json.load(open(sys.argv[1])); t = {"input_tokens": 0, "output_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+          for c in w.get("calls", []):
+              for k in t: t[k] += c["usage"].get(k) or 0
+          usd = (t["input_tokens"] * 2 + t["cache_creation_input_tokens"] * 4 + t["cache_read_input_tokens"] * 0.10 + t["output_tokens"] * 10) / 1e6
+          print(f"### {w.get('id')}: {w.get('model')}, {len(w.get('calls', []))} API calls\n\n{t}\n\nabout {usd:.4f} USD (list price)\n\nstats {w.get('stats')}")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.req.outputs.id != ''
+        with:
+          name: toon-${{ steps.req.outputs.id }}
+          path: result/
+          retention-days: 3

@@ -25,6 +25,10 @@ checkpoint sang đó.
 1. Chỉ dùng công cụ, model, giọng, nhạc, font có quyền thương mại cho YouTube. Không dùng API trả phí, không tạo chi phí khi chưa được duyệt.
    Ngoại lệ chủ repo đã duyệt (2026-12-11): Claude API (secret `ANTHROPIC_API_KEY`) viết kịch bản trong workflow
    `.github/workflows/film-api.yml`, một lần gọi mỗi phim, chi phí ghi trong `usage.json` của từng phim.
+   Chủ repo duyệt thêm trong chat ngày 2026-12-11 ("bạn cứ dùng API", chỉ Claude API, không API hay AI khác):
+   Claude API viết kịch bản cho `.github/workflows/film-3d.yml` và `.github/workflows/toon-api.yml`
+   (toon-api: một lần viết, tối đa một lần sửa lỗi, tối đa một lần chỉnh độ dài; chi phí ghi ở step summary;
+   kết quả để công khai theo ý chủ repo).
 2. Không ghi mật khẩu, API key, token hay thông tin đăng nhập vào file, checkpoint, commit hoặc bộ nhớ. Key chỉ nằm trong secret của môi trường.
 3. Không sửa file của Lemo-Opuscar; mở rộng qua điểm nối của nó (công cụ tạo ảnh khác, `lines.json` giọng đọc). Không phá 99 style hiện có.
 4. Sao lưu trước khi sửa (skill, cấu hình). Không ghi đè dữ liệu cũ: phiên bản mới đặt tên mới, bản cũ chuyển vào thư mục backup.
