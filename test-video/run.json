@@ -1,0 +1,17 @@
+{
+  "usage": {
+    "model": "claude-opus-5-5",
+    "input_tokens": 1824,
+    "output_tokens": 931,
+    "request_id": null,
+    "seconds": 10.5
+  },
+  "results": [
+    {
+      "id": "test10s-48734149234-01-ho-hoan-kiem-trong-10-giay",
+      "format": "short",
+      "ok": true,
+      "duration": 10.47
+    }
+  ]
+}
