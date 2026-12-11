@@ -167,16 +167,17 @@ t("T8-08", "8", "3D", "Evan1108-Coder/blender-cinematic-modeling-skill", "https:
 t("T8-09", "8", "Danh mục", "UnderleveledBuilder/awesome-short-drama-skills", "https://github.com/UnderleveledBuilder/awesome-short-drama-skills",
   "8f2168f", "CC0-1.0", "Có", "REJECT", "-", "-", "-", "Danh sách link, tải dữ liệu từ xa")
 t("T9-01", "9", "Nhân vật 3D", "makehumancommunity/mpfb2 + MakeHuman system assets", "https://github.com/makehumancommunity/mpfb2",
-  "3dd4b20", "GPL-3.0 (add-on); tài sản và nhân vật xuất ra CC0", "Có", "INSTALL", "PARTIAL", "setup_blender.sh (cache GitHub Actions)",
-  "A/B XB-001 run 48839021514: QA kỹ thuật 9/9; mỹ thuật lần 1 lỗi khăn, ria; đã sửa, render lại run 48851634097",
+  "3dd4b20", "GPL-3.0 (add-on); tài sản và nhân vật xuất ra CC0", "Có", "INSTALL", "PASS", "setup_blender.sh (cache GitHub Actions)",
+  "A/B XB-001: run 48839021514 lỗi khăn, ria; run 48851634097 QA 9/9, mỹ thuật đạt (còn 2 chấm tóc lộ đỉnh khăn)",
   "Mặt người, da SSS, viseme, tóc; tránh đầu ma-nơ-canh")
 t("T9-02", "9", "Chất liệu", "Poly Haven (vải, gỗ, tường, đất)", "https://polyhaven.com", "API 2026-12", "CC0", "Có", "INSTALL", "PASS",
   "ph.py, cache ~/.cache/polyhaven", "Dùng thật trong A/B XB-001 (run 48839021514)", "Vải, gỗ, tường, đất, bầu trời")
 t("T9-03", "9", "Khẩu hình", "DanielSWolf/rhubarb-lip-sync", "https://github.com/DanielSWolf/rhubarb-lip-sync", "1.14.0", "MIT", "Có", "INSTALL", "PASS",
   "rhubarb_visemes.py", "XB-001: 11 câu, 218 cue trong 4,3 s; nhận dạng phonetic dùng được cho tiếng Việt", "Viseme theo lời thoại thật")
 t("T9-04", "9", "Render", "Blender 5.3.1 bpy Cycles CPU + OIDN", "https://pypi.org/project/bpy/", "5.3.1", "GPL-3.0; ảnh render thuộc người dùng", "Có",
-  "INSTALL", "PARTIAL", ".github/workflows/shorts-3d-blender.yml",
-  "720×1280, 16 spp: 15,7–34,8 s/khung trên 4 vCPU; RAM đỉnh 3,76–4,22 GB; 18 máy, 56 phút", "Thử nghiệm; chưa thay workflow shorts-3d")
+  "INSTALL", "PASS", ".github/workflows/shorts-3d-blender.yml",
+  "run 48851634097: 17,0–45,5 s/khung (720×1280, 16 spp, 4 vCPU); RAM đỉnh 3.797.244–4.226.660 kB; 19 job, 661 phút máy, 54 phút 39 giây",
+  "Dùng cho phim 3D tiếp theo; shorts-3d.yml giữ làm dự phòng")
 
 SK = [
  dict(skill="film-studio", kind="Điều phối", source="repo skills/film-studio + DirectorSKILL c65ae0d (MIT)",

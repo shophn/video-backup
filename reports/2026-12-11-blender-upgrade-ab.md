@@ -55,7 +55,23 @@ Kết luận lần 1: **chưa PASS mỹ thuật**, chưa áp dụng.
 
 ## Lần render 2: run 48851634097
 
-(điền sau khi render xong)
+| Hạng mục | Bản cũ (three.js) | Bản nâng cấp lần 2 (Blender) |
+|---|---|---|
+| QA kỹ thuật (9 mục) | PASS 9/9 | PASS 9/9 |
+| Thời lượng, khung | 43,53 s, 1306 khung | 43,53 s, 1306 khung |
+| Âm lượng, đỉnh | −14,0 LUFS, −1,4 dBFS | −14,0 LUFS, −1,4 dBFS (cùng âm thanh) |
+| Retention-oracle | 54/100 | 55/100 |
+| Thời gian | 21 phút cả phim | 54 phút 39 giây (18:50:05 → 19:44:44 UTC), 19 job, 661 phút máy |
+| Tốc độ | (không đo riêng) | 17,0–45,5 s/khung ở 720×1280, 16 spp, 4 vCPU |
+| RAM đỉnh | (không đo) | 3.797.244–4.226.660 kB mỗi máy |
+
+Mỹ thuật lần 2 (6 khung 4, 9, 15, 21, 27, 33 s): khăn xếp ôm đầu, đỉnh kín, lộ trán, mắt và lông mày; ria gọn dưới mũi,
+nhìn nghiêng không chọc ra ngoài; phụ đề bằng cỡ bản cũ. Còn lại: hai chấm tóc đen lộ qua đỉnh khăn màu nâu của
+một nhân vật; áo quan chưa có bổ tử.
+
+**Kết luận: PASS** (kỹ thuật 9/9, mỹ thuật đạt, lỗi nhỏ đã ghi). Áp dụng cho phim 3D tiếp theo bằng
+`shorts-3d-blender.yml`; workflow cũ giữ làm dự phòng. Chi phí: 0 USD (máy GitHub của repo công khai), đổi lại thời
+gian render dài gấp khoảng 2,6 lần và gấp khoảng 7,7 lần phút máy.
 
 ## Cách dùng
 
