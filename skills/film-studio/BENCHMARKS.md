@@ -9,7 +9,7 @@ all four cores) and peak RAM of the whole process tree. Each skill's own `BENCHM
 | Voice, 2 voices, 14 sentences (machine busy with an image) | vieneu-tts | 54.0 s | 345 s | | |
 | Image 1024×576, no reference | sdcpp-image | 1 character sheet | 740 s | 370 % | 4.9 GB |
 | Image 768×432 + 512-px reference | sdcpp-image | 1 scene | 843–916 s | 304–349 % | 5.1 GB |
-@FLASH_LINE@
+| Same scene with `--attn-type flash` (identical image, no gain) | sdcpp-image | 1 scene | 816 s | 351 % | 5.1 GB |
 @MUSIC_LINES@
 | Camera moves (kenburns.sh, nice 19) | film-studio | 6 parts, 57.0 s, 1280×720 | 124 s | | |
 | Kinetic text render | hyperframes-kinetic | @HF_LINE@ |

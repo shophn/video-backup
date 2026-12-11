@@ -172,7 +172,8 @@ BM = [
       evidence="sd/out/bench_sc02.json"),
  dict(tool="sdcpp-image", job="Cảnh 768×432 + tham chiếu 512 (sc03, máy gần rảnh)", out_s=None, wall_s=851.34, cpu=321, ram_mb=5117,
       evidence="sd/out/bench_sc03.json"),
- @BM_FLASH@
+ dict(tool="sdcpp-image", job="sc01 lặp lại với --attn-type flash (ảnh giống hệt, không nhanh hơn)", out_s=None, wall_s=816.23, cpu=351, ram_mb=5102,
+      evidence="sd/out/bench_sc01_flash.json"),
  dict(tool="vieneu-tts", job="Pilot 'Tí và Văn Miếu' 2 giọng, 14 câu, QA ASR", out_s=54.037, wall_s=345.26, cpu=None, ram_mb=None,
       evidence="pilot/voice/qa_report.md (máy đang tạo ảnh song song)"),
  dict(tool="film-studio kenburns", job="6 đoạn chuyển động máy quay 1280×720 (nice 19)", out_s=57.0, wall_s=124.14, cpu=None, ram_mb=None,

@@ -10,10 +10,15 @@ Measured with `/usr/bin/time`-style wrapper (wall clock, CPU %, peak RSS of the 
 | sc01 night reading (sd_image.py) | 768×432 | char sheet, downscaled to 512 | 916.1 s (15.3 min) | 304 % | 5 111 MB | HyperFrames checks and snapshots |
 | sc02 temple gate (sd_image.py) | 768×432 | char sheet, 512 | 843.2 s (14.1 min) | 349 % | 5 112 MB | two VieNeu narrations |
 | sc03 calligraphy (sd_image.py) | 768×432 | char sheet, 512 | 851.3 s (14.2 min) | 321 % | 5 117 MB | light (camera-move renders at nice 19) |
-| @FLASH_ROW@ |
+| sc01 again with `--attn-type flash` (sd-cli directly) | 768×432 | char sheet, 512 | 816.2 s (13.6 min) | 351 % | 5 102 MB | light |
 
 Breakdown of the character sheet (sd-cli log): tensors loaded in about 23 s, sampling 639.6 s (171 / 150 / 147 s per
 step after the first), VAE decode 75.7 s.
+
+Flash attention: the image came out **pixel-identical** to sc01 (mean absolute difference 0.0) and the time is within
+the run-to-run spread (816 s against 843–851 s for the other scenes). The default `--attn-type auto` already takes the
+same path on this CPU, so there is nothing to gain from the flag. Breakdown of that run: prompt encoding 40.7 s,
+sampling 712.9 s (about 170 s per step), VAE decode 41.9 s.
 
 What it means for planning:
 

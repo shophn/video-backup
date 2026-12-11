@@ -106,7 +106,7 @@ Tổng kết 38 hạng mục trong `MASTER_MATRIX.xlsx`: @MATRIX_SUMMARY@.
 | Giọng đọc VieNeu int8 | RTF 0,59–0,61 | 62,7 s audio: 188 s cả QA | | 0,9–1,9 GB |
 | Ảnh 1024×576 không tham chiếu | 1 ảnh | 740,3 s | 370 % | 4 870 MB |
 | Ảnh 768×432 + tham chiếu 512 | 1 ảnh | 843–916 s | 304–349 % | 5 111–5 117 MB |
-| Ảnh 768×432 + tham chiếu, flash attention | 1 ảnh | @FLASH_WALL@ | @FLASH_CPU@ | @FLASH_RAM@ |
+| Ảnh 768×432 + tham chiếu, bật flash attention | 1 ảnh, giống hệt ảnh không bật | 816,2 s (không nhanh hơn) | 351 % | 5 102 MB |
 | Build acestep.cpp | 2 binary | @AS_BUILD@ | | |
 | Nhạc 45 s, LM + DiT | 45 s | @AS_LMDIT@ | | @AS_RAM@ |
 | Nhạc 45 s, chỉ DiT (mặc định) | 45 s | @AS_DIT@ | | |
