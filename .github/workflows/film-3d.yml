@@ -85,7 +85,7 @@ jobs:
         if: steps.req.outputs.reuse == ''
         run: |
           set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp từ kho Ubuntu"; } && sudo apt-get install -y -qq ffmpeg >/dev/null
           mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
           grep -m1 'model name' /proc/cpuinfo; nproc
           bash ~/.claude/skills/vieneu-tts/scripts/install.sh models
@@ -130,7 +130,7 @@ jobs:
       - name: Install acestep-music
         run: |
           set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp từ kho Ubuntu"; } && sudo apt-get install -y -qq ffmpeg >/dev/null
           mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
           bash ~/.claude/skills/acestep-music/scripts/install.sh
       - name: Music bed (folk, playful)
@@ -161,7 +161,7 @@ jobs:
         run: |
           set -euo pipefail
           grep -m1 'model name' /proc/cpuinfo; nproc
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp từ kho Ubuntu"; } && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
           git init -q kit && git -C kit fetch -q --depth 1 "$KIT_REPO" "$KIT_SHA" && git -C kit checkout -q FETCH_HEAD
           git init -q lemo && git -C lemo fetch -q --depth 1 "$LEMO_REPO" "$LEMO_SHA" && git -C lemo checkout -q FETCH_HEAD
           ( cd lemo && npm install --no-audit --no-fund --loglevel=error && node node_modules/playwright-core/cli.js install chromium-headless-shell >/dev/null )
@@ -202,7 +202,7 @@ jobs:
       - name: Sound, master and QA
         run: |
           set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp từ kho Ubuntu"; } && sudo apt-get install -y -qq ffmpeg >/dev/null
           pip install --quiet numpy scipy soundfile
           python3 -I "$FS/mix3d.py" film mix.wav --music music/bed.wav
           RC=0; bash "$FS/finish3d.sh" film shots mix.wav out || RC=$?

@@ -5,6 +5,7 @@
 set -euo pipefail
 FILM=$(cd "$1" && pwd); OUT=$(mkdir -p "$2" && cd "$2" && pwd); IDS=$3; SIZE=${4:-1920x1080}; WK=${5:-3}
 LIB=${LIB:-$HOME/lemo-opuscar}
+command -v ffmpeg >/dev/null || { echo "ffmpeg is not installed"; exit 1; }
 for id in $IDS; do
   read -r T0 T1 N < <(python3 - "$FILM" "$id" <<'PY'
 import json, os, sys

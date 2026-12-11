@@ -103,7 +103,7 @@ jobs:
       - name: Install vieneu-tts
         run: |
           set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp từ kho Ubuntu"; } && sudo apt-get install -y -qq ffmpeg >/dev/null
           mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
           grep -m1 'model name' /proc/cpuinfo; nproc
           bash ~/.claude/skills/vieneu-tts/scripts/install.sh models
@@ -144,7 +144,7 @@ jobs:
       - name: Install sdcpp-image
         run: |
           set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp từ kho Ubuntu"; } && sudo apt-get install -y -qq ffmpeg >/dev/null
           mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
           bash ~/.claude/skills/sdcpp-image/scripts/install.sh
       - name: Character sheet
@@ -178,7 +178,7 @@ jobs:
       - name: Install sdcpp-image
         run: |
           set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp từ kho Ubuntu"; } && sudo apt-get install -y -qq ffmpeg >/dev/null
           mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
           bash ~/.claude/skills/sdcpp-image/scripts/install.sh
       - name: Scenes ${{ matrix.group.ids }}
@@ -217,7 +217,7 @@ jobs:
       - name: Install acestep-music
         run: |
           set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp từ kho Ubuntu"; } && sudo apt-get install -y -qq ffmpeg >/dev/null
           mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
           bash ~/.claude/skills/acestep-music/scripts/install.sh
       - name: Music bed for the whole film
@@ -249,7 +249,7 @@ jobs:
         with: {pattern: "${{ inputs.key }}-img-*", path: img, merge-multiple: true}
       - name: Install ffmpeg and fonts
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fonts-dejavu-core >/dev/null
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp từ kho Ubuntu"; } && sudo apt-get install -y -qq ffmpeg fonts-inter fonts-dejavu-core >/dev/null
           mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
       - name: Cut, effects, assemble, QA
         id: build
