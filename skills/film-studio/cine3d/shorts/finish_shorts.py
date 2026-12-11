@@ -114,7 +114,8 @@ def main():
         ("Thumbnail 1280×720", (td["width"], td["height"]) == (1280, 720), f"{td['width']}×{td['height']}"),
     ]
     if vq is not None:
-        checks.append(("QA giọng (ASR)", vq["pass"], f"trung bình {vq['mean']} · thấp nhất {vq['min']} ({vq['min_id']})"))
+        checks.append(("QA giọng (Whisper small, nghe lại bằng medium)", vq["pass"], f"trung bình {vq['mean']} · thấp nhất {vq['min']} ({vq['min_id']})"
+                       + (f" · cảnh báo < 0,8: {', '.join(vq.get('warn', []))}" if vq.get("warn") else "") + f" · ngưỡng: {vq.get('rule', '')}"))
     res = all(c[1] for c in checks)
     qa = {"result": "PASS" if res else "FAIL", "file": os.path.basename(mp4), "id": sc["id"], "no": a.no,
           "duration": round(float(P["format"]["duration"]), 3), "size_mb": round(os.path.getsize(mp4) / 2 ** 20, 2), "crf": 18,

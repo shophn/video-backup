@@ -12,6 +12,7 @@ on:
       index: {description: "Số thứ tự trong films/shorts/queue.json (0 = phim đầu)", required: true, type: string}
       rest: {description: "Các index còn lại của làn này, cách nhau dấu phẩy (tự gọi tiếp)", default: "", type: string}
       model: {description: "Model viết kịch bản", default: "claude-opus-5-5", type: string}
+      reuse_run: {description: "Dùng lại kịch bản (artifact shN-plan) của lần chạy này, không gọi API", default: "", type: string}
   push:
     paths: ["films/shorts/start.json"]
 
@@ -77,7 +78,12 @@ jobs:
               f.write(f"no={r['no']}\nmusic={P['music']}\n")
           print(json.dumps(r, ensure_ascii=False))
           PY
+      - name: Reuse the script of run ${{ inputs.reuse_run }} (no API call)
+        if: inputs.reuse_run != ''
+        uses: actions/download-artifact@v4
+        with: {name: "sh${{ inputs.index }}-plan", path: plan, run-id: "${{ inputs.reuse_run }}", github-token: "${{ github.token }}"}
       - name: Script (Claude API; at most one more call to fix the length)
+        if: inputs.reuse_run == ''
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MODEL: ${{ inputs.model }}
@@ -98,9 +104,11 @@ jobs:
           PY=$HOME/.local/share/vieneu-tts/venv/bin/python
           python3 -I "$SH/prep_shorts.py" lines plan/script.json plan/lines.json
           $PY -I ~/.claude/skills/vieneu-tts/scripts/vntts.py lines plan/lines.json plan/voice
+          $PY "$SH/voice_qa.py" plan/lines.json plan/voice plan/voice_qa0.json
+          $PY "$SH/fix_voices.py" plan/lines.json plan/voice plan/voice_qa0.json
+          $PY "$SH/voice_qa.py" plan/lines.json plan/voice plan/voice_qa.json
           $PY -I "$SH/prep_shorts.py" timeline plan/script.json plan/voice film
-          $PY "$SH/voice_qa.py" plan/lines.json film/voice film/voice_qa.json || true
-          cp plan/script.json plan/usage.json plan/request.json film/
+          cp plan/script.json plan/usage.json plan/request.json plan/voice_qa.json film/
       - id: groups
         name: Cut shots into segments of at most 3 s and spread them over the render machines
         run: |
