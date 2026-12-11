@@ -1,0 +1,73 @@
+{
+ "name": "Ba Giai – Tú Xuất",
+ "region": "Bắc Bộ (phố phường Hà Nội xưa)",
+ "set": "street",
+ "time": "morning",
+ "kicker": "BA GIAI – TÚ XUẤT",
+ "accent": "#2f6a8a",
+ "music": "old Hanoi street folk instrumental, dan nguyet lute, dan nhi fiddle, ca tru clappers, sly, witty, light comedy, cinematic",
+ "style_note": "Phố cổ Hà Nội xưa, mái ngói, sạp chợ, buổi sáng mát; Ba Giai và Tú Xuất trẻ, đẹp trai, lém lỉnh, áo the khăn xếp.",
+ "cast": {
+  "bagiai": {
+   "name": "Ba Giai",
+   "role": "quynh",
+   "voice": "Hải Đăng",
+   "hero": true,
+   "colors": {
+    "robe": "#1f3f5a",
+    "hat": "khanvan",
+    "hatCol": "#141212",
+    "buzi": "none",
+    "mustache": null,
+    "beard": null,
+    "age": 0
+   }
+  },
+  "tuxuat": {
+   "name": "Tú Xuất",
+   "role": "quynh",
+   "voice": "Xuân Vĩnh",
+   "hero": true,
+   "colors": {
+    "robe": "#4a2a4a",
+    "hat": "khanvan",
+    "hatCol": "#141212",
+    "buzi": "none",
+    "mustache": "thin",
+    "beard": null,
+    "age": 0,
+    "height": 0.97
+   }
+  },
+  "cohang": {
+   "name": "Cô hàng",
+   "role": "coDiem",
+   "voice": "Ngọc Huyền",
+   "pretty": true,
+   "colors": {
+    "robe": "#8a5a3a",
+    "hat": "khanvan"
+   }
+  },
+  "ong": {
+   "name": "Ông nhà giàu",
+   "role": "quanVan",
+   "voice": "Thiền Tâm Đức",
+   "colors": {
+    "robe": "#6a3a1a",
+    "hat": "khanvan",
+    "buzi": "none",
+    "heavy": 1.12,
+    "age": 0.5
+   }
+  },
+  "quan": {
+   "name": "Quan",
+   "role": "quanVan",
+   "voice": "Quốc Tuấn"
+  }
+ },
+ "narrator": "Thiện Minh",
+ "id": "BG",
+ "rules": "Viết kịch bản phim hoạt hình 3D dọc (YouTube Shorts) dài 40–55 giây, tiếng Việt, cho thanh thiếu niên và người lớn. Chuyển thể bằng lời của mình từ bản kể nguồn được cung cấp (không chép nguyên câu dài của nguồn), giữ đúng nhân vật, mâu thuẫn và cú chốt của truyện gốc, không thêm tình tiết làm đổi ý nghĩa truyện. Câu đầu tiên là hook gây tò mò, đọc xong trong 3 giây. Có cao trào và cú chốt gây cười ở cuối. Lời thoại thông minh, tự nhiên, câu ngắn (mỗi câu tối đa khoảng 22 tiếng), dễ đọc bằng giọng máy: không ký hiệu, không chữ Hán, số viết bằng chữ. Không chửi thề, không tục, không miệt thị vùng miền, dân tộc, giới tính hay người khuyết tật; nếu truyện gốc có chi tiết tục thì chuyển thể kín đáo hoặc báo không phù hợp."
+}

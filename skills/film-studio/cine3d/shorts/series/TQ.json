@@ -1,0 +1,52 @@
+{
+ "name": "Trạng Quỳnh",
+ "region": "Bắc Bộ (Thanh Hóa, kinh thành Thăng Long)",
+ "set": "court",
+ "time": "afternoon",
+ "kicker": "TRUYỆN TRẠNG QUỲNH",
+ "accent": "#b8862e",
+ "music": "traditional Vietnamese court folk instrumental, dan tranh zither, bamboo flute, wooden clappers, playful, witty, light comedy, cinematic",
+ "style_note": "Cung đình, nhà gỗ ba gian, nắng chiều vàng ấm; Quỳnh trẻ, đẹp trai, ánh mắt tinh nghịch.",
+ "cast": {
+  "quynh": {
+   "name": "Trạng Quỳnh",
+   "role": "quynh",
+   "voice": "Hải Đăng",
+   "hero": true,
+   "colors": {
+    "mustache": null,
+    "beard": null,
+    "age": 0
+   }
+  },
+  "chua": {
+   "name": "Chúa Trịnh",
+   "role": "chua",
+   "voice": "Thiền Tâm Đức"
+  },
+  "vua": {
+   "name": "Vua",
+   "role": "vuaLe",
+   "voice": "Thanh Bình"
+  },
+  "quan": {
+   "name": "Quan",
+   "role": "quanVan",
+   "voice": "Minh Đức"
+  },
+  "dan": {
+   "name": "Người dân",
+   "role": "dan",
+   "voice": "Xuân Vĩnh"
+  },
+  "vo": {
+   "name": "Vợ Quỳnh",
+   "role": "coDiem",
+   "voice": "Ngọc Huyền",
+   "pretty": true
+  }
+ },
+ "narrator": "Thiện Minh",
+ "id": "TQ",
+ "rules": "Viết kịch bản phim hoạt hình 3D dọc (YouTube Shorts) dài 40–55 giây, tiếng Việt, cho thanh thiếu niên và người lớn. Chuyển thể bằng lời của mình từ bản kể nguồn được cung cấp (không chép nguyên câu dài của nguồn), giữ đúng nhân vật, mâu thuẫn và cú chốt của truyện gốc, không thêm tình tiết làm đổi ý nghĩa truyện. Câu đầu tiên là hook gây tò mò, đọc xong trong 3 giây. Có cao trào và cú chốt gây cười ở cuối. Lời thoại thông minh, tự nhiên, câu ngắn (mỗi câu tối đa khoảng 22 tiếng), dễ đọc bằng giọng máy: không ký hiệu, không chữ Hán, số viết bằng chữ. Không chửi thề, không tục, không miệt thị vùng miền, dân tộc, giới tính hay người khuyết tật; nếu truyện gốc có chi tiết tục thì chuyển thể kín đáo hoặc báo không phù hợp."
+}

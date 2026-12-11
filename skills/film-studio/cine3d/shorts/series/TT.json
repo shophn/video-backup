@@ -1,0 +1,56 @@
+{
+ "name": "Thủ Thiệm",
+ "region": "Trung Bộ (làng biển Quảng Nam)",
+ "set": "coast",
+ "time": "morning",
+ "kicker": "TRUYỆN THỦ THIỆM",
+ "accent": "#2a7a8a",
+ "music": "Central Vietnamese folk instrumental, ho khoan boat song mood, bamboo flute, dan bau, light drums, cheeky, comedic, cinematic",
+ "style_note": "Làng chài Quảng Nam, bãi cát, biển xanh, buổi sáng; Thủ Thiệm trẻ, đẹp trai, giọng Quảng, ứng biến nhanh.",
+ "cast": {
+  "thuthiem": {
+   "name": "Thủ Thiệm",
+   "role": "dan",
+   "voice": "Quang Sơn",
+   "hero": true,
+   "colors": {
+    "robe": "#3a5a7a",
+    "inner": "#d8ccb0",
+    "hat": "khan",
+    "age": 0,
+    "skin": "#d0986c",
+    "height": 1.0
+   }
+  },
+  "lyhuong": {
+   "name": "Lý hương",
+   "role": "quanVan",
+   "voice": "Thiền Tâm Đức",
+   "colors": {
+    "robe": "#3a2a2a",
+    "hat": "khanvan",
+    "age": 0.5,
+    "heavy": 1.08
+   }
+  },
+  "quan": {
+   "name": "Quan huyện",
+   "role": "quanVan",
+   "voice": "Quốc Tuấn"
+  },
+  "dan": {
+   "name": "Người làng",
+   "role": "dan",
+   "voice": "Xuân Vĩnh"
+  },
+  "vo": {
+   "name": "Người vợ",
+   "role": "coDiem",
+   "voice": "Ngọc Trân",
+   "pretty": true
+  }
+ },
+ "narrator": "Thiện Minh",
+ "id": "TT",
+ "rules": "Viết kịch bản phim hoạt hình 3D dọc (YouTube Shorts) dài 40–55 giây, tiếng Việt, cho thanh thiếu niên và người lớn. Chuyển thể bằng lời của mình từ bản kể nguồn được cung cấp (không chép nguyên câu dài của nguồn), giữ đúng nhân vật, mâu thuẫn và cú chốt của truyện gốc, không thêm tình tiết làm đổi ý nghĩa truyện. Câu đầu tiên là hook gây tò mò, đọc xong trong 3 giây. Có cao trào và cú chốt gây cười ở cuối. Lời thoại thông minh, tự nhiên, câu ngắn (mỗi câu tối đa khoảng 22 tiếng), dễ đọc bằng giọng máy: không ký hiệu, không chữ Hán, số viết bằng chữ. Không chửi thề, không tục, không miệt thị vùng miền, dân tộc, giới tính hay người khuyết tật; nếu truyện gốc có chi tiết tục thì chuyển thể kín đáo hoặc báo không phù hợp."
+}

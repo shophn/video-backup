@@ -78,7 +78,34 @@ def room(d):          # quiet house in the afternoon: low air, a few birds from 
     return air + lp(birds, 6000) * db(-40)
 
 
-FOLEY = {"page": page, "chopsticks": chopsticks, "bowl": bowl, "cloth": cloth, "creak": creak, "sting": sting}
+def whoosh():         # title swoosh: band of noise sweeping up
+    d = .55; tt = t_(d); a = np.sin(np.pi * tt / d) ** 2
+    lo = bp(noise(d), 400, 1600); hi = bp(noise(d), 1600, 6000)
+    return norm(lo * a * (1 - tt / d) + hi * a * (tt / d)) * .3
+
+
+def boing():          # comic spring for a double take
+    d = .55; tt = t_(d); f = 220 * (1 + .35 * np.sin(2 * np.pi * 11 * tt) * np.exp(-tt / .25)) * (1 + .6 * np.exp(-tt / .05))
+    return norm(np.sin(2 * np.pi * np.cumsum(f) / SR) * env(d, .18)) * .22
+
+
+def outdoor(d, kind):  # ambience by set: village birds, Mekong insects and water, street murmur, sea
+    tt = t_(d); base = room(d) if kind == "village" else np.zeros(len(tt))
+    if kind == "mekong":
+        chirp = np.sin(2 * np.pi * 4700 * tt) * (np.sin(2 * np.pi * 28 * tt) > .6) * (.5 + .5 * np.sin(2 * np.pi * .23 * tt))
+        lap = lp(noise(d), 500) * (.6 + .4 * np.sin(2 * np.pi * .4 * tt))
+        return base + norm(chirp) * db(-46) + norm(lap) * db(-42)
+    if kind == "street":
+        mur = bp(noise(d), 250, 1400) * (.6 + .4 * np.sin(2 * np.pi * .17 * tt) * np.sin(2 * np.pi * .41 * tt))
+        return norm(mur) * db(-40)
+    if kind == "coast":
+        sw = lp(noise(d), 900) * (.35 + .65 * np.clip(np.sin(2 * np.pi * .11 * tt), 0, 1) ** 2)
+        return norm(sw) * db(-36)
+    return base
+
+
+FOLEY = {"page": page, "chopsticks": chopsticks, "bowl": bowl, "cloth": cloth, "creak": creak, "sting": sting,
+         "whoosh": whoosh, "boing": boing}
 
 
 def place(buf, x, t, gain=1.0, pan=0.0):
@@ -107,7 +134,9 @@ def main():
     for e in tl["ev"]:
         if e["kind"] in FOLEY:
             place(fx, FOLEY[e["kind"]](), e["t"], 1.0, {"chopsticks": -.25, "bowl": -.2, "creak": -.3, "cloth": .2}.get(e["kind"], 0))
-    r = room(tl["dur"]); fx[:, 0] += r; fx[:, 1] += np.roll(r, 977)
+    amb = tl.get("ambience", "")
+    r = outdoor(tl["dur"], amb) if amb in ("village", "mekong", "street", "coast") else room(tl["dur"])
+    fx[:, 0] += r; fx[:, 1] += np.roll(r, 977)
     mus = np.zeros((n, 2))
     if a.music and os.path.exists(a.music):
         m, sr = sf.read(a.music, dtype="float64", always_2d=True)

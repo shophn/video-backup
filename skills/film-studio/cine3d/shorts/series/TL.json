@@ -1,0 +1,48 @@
+{
+ "name": "Trạng Lợn",
+ "region": "Bắc Bộ (làng quê và kinh thành)",
+ "set": "village",
+ "time": "afternoon",
+ "kicker": "TRUYỆN TRẠNG LỢN",
+ "accent": "#9a4a2a",
+ "music": "Northern Vietnamese folk instrumental, dan tranh, bamboo flute, wooden fish percussion, bumbling, comedic, light, cinematic",
+ "style_note": "Làng quê Bắc Bộ và dinh quan; Trạng Lợn trẻ, phúc hậu, đẹp trai, may mắn hơn tài.",
+ "cast": {
+  "trangloln": {
+   "name": "Trạng Lợn",
+   "role": "dan",
+   "voice": "Hải Đăng",
+   "hero": true,
+   "colors": {
+    "robe": "#5a3a2a",
+    "hat": "khan",
+    "age": 0,
+    "height": 1.0
+   }
+  },
+  "vo": {
+   "name": "Vợ Trạng",
+   "role": "coDiem",
+   "voice": "Ngọc Huyền",
+   "pretty": true
+  },
+  "quan": {
+   "name": "Quan",
+   "role": "quanVan",
+   "voice": "Thiền Tâm Đức"
+  },
+  "vua": {
+   "name": "Vua",
+   "role": "vuaLe",
+   "voice": "Thanh Bình"
+  },
+  "dan": {
+   "name": "Người làng",
+   "role": "dan",
+   "voice": "Xuân Vĩnh"
+  }
+ },
+ "narrator": "Thiện Minh",
+ "id": "TL",
+ "rules": "Viết kịch bản phim hoạt hình 3D dọc (YouTube Shorts) dài 40–55 giây, tiếng Việt, cho thanh thiếu niên và người lớn. Chuyển thể bằng lời của mình từ bản kể nguồn được cung cấp (không chép nguyên câu dài của nguồn), giữ đúng nhân vật, mâu thuẫn và cú chốt của truyện gốc, không thêm tình tiết làm đổi ý nghĩa truyện. Câu đầu tiên là hook gây tò mò, đọc xong trong 3 giây. Có cao trào và cú chốt gây cười ở cuối. Lời thoại thông minh, tự nhiên, câu ngắn (mỗi câu tối đa khoảng 22 tiếng), dễ đọc bằng giọng máy: không ký hiệu, không chữ Hán, số viết bằng chữ. Không chửi thề, không tục, không miệt thị vùng miền, dân tộc, giới tính hay người khuyết tật; nếu truyện gốc có chi tiết tục thì chuyển thể kín đáo hoặc báo không phù hợp."
+}

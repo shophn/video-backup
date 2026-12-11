@@ -29,6 +29,9 @@ checkpoint sang đó.
    Claude API viết kịch bản cho `.github/workflows/film-3d.yml` và `.github/workflows/toon-api.yml`
    (toon-api: một lần viết, tối đa một lần sửa lỗi, tối đa một lần chỉnh độ dài; chi phí ghi ở step summary;
    kết quả để công khai theo ý chủ repo).
+   Chủ repo yêu cầu trong chat ngày 2026-12-11 ("Nhớ dùng APi claude thôi nhé", AUTOPILOT – SẢN XUẤT 60 PHIM SHORTS 3D):
+   Claude API viết kịch bản trong `.github/workflows/shorts-3d.yml` (mỗi phim một lần viết, tối đa một lần sửa độ dài;
+   chi phí ghi trong `usage.json` và step summary của từng phim).
 2. Không ghi mật khẩu, API key, token hay thông tin đăng nhập vào file, checkpoint, commit hoặc bộ nhớ. Key chỉ nằm trong secret của môi trường.
 3. Không sửa file của Lemo-Opuscar; mở rộng qua điểm nối của nó (công cụ tạo ảnh khác, `lines.json` giọng đọc). Không phá 99 style hiện có.
 4. Sao lưu trước khi sửa (skill, cấu hình). Không ghi đè dữ liệu cũ: phiên bản mới đặt tên mới, bản cũ chuyển vào thư mục backup.

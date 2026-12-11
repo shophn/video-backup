@@ -1,0 +1,68 @@
+{
+ "name": "Xiển Bột",
+ "region": "Bắc Trung Bộ (làng quê Thanh Hóa)",
+ "set": "village",
+ "time": "noon",
+ "kicker": "TRUYỆN XIỂN BỘT",
+ "accent": "#6f8f3a",
+ "music": "Vietnamese countryside folk instrumental, bamboo flute, dan bau monochord, small drums, mischievous, upbeat, comedic, cinematic",
+ "style_note": "Làng quê Thanh Hóa, sân đất, lũy tre, đống rơm, nắng trưa; Xiển trẻ, nhanh nhẹn, đẹp trai, áo nâu khăn vấn.",
+ "cast": {
+  "xien": {
+   "name": "Xiển",
+   "role": "dan",
+   "voice": "Minh Đức",
+   "hero": true,
+   "colors": {
+    "robe": "#7a4a2a",
+    "inner": "#d8c4a0",
+    "sashCol": "#2c241c",
+    "hat": "khan",
+    "hatCol": "#3a2a1e",
+    "age": 0,
+    "skin": "#d4a07a",
+    "height": 1.0
+   }
+  },
+  "lytruong": {
+   "name": "Lý trưởng",
+   "role": "quanVan",
+   "voice": "Thiền Tâm Đức",
+   "colors": {
+    "robe": "#2a2a3a",
+    "hat": "khanvan",
+    "hatCol": "#141212",
+    "age": 0.5,
+    "heavy": 1.1
+   }
+  },
+  "quan": {
+   "name": "Quan huyện",
+   "role": "quanVan",
+   "voice": "Quốc Tuấn"
+  },
+  "dan": {
+   "name": "Người làng",
+   "role": "dan",
+   "voice": "Xuân Vĩnh",
+   "colors": {
+    "robe": "#5a4a36",
+    "age": 0.4
+   }
+  },
+  "vo": {
+   "name": "Vợ Xiển",
+   "role": "coDiem",
+   "voice": "Đoan Trang",
+   "pretty": true,
+   "colors": {
+    "robe": "#6a4a32",
+    "inner": "#e6d6b8",
+    "hat": "khanvan"
+   }
+  }
+ },
+ "narrator": "Thanh Bình",
+ "id": "XB",
+ "rules": "Viết kịch bản phim hoạt hình 3D dọc (YouTube Shorts) dài 40–55 giây, tiếng Việt, cho thanh thiếu niên và người lớn. Chuyển thể bằng lời của mình từ bản kể nguồn được cung cấp (không chép nguyên câu dài của nguồn), giữ đúng nhân vật, mâu thuẫn và cú chốt của truyện gốc, không thêm tình tiết làm đổi ý nghĩa truyện. Câu đầu tiên là hook gây tò mò, đọc xong trong 3 giây. Có cao trào và cú chốt gây cười ở cuối. Lời thoại thông minh, tự nhiên, câu ngắn (mỗi câu tối đa khoảng 22 tiếng), dễ đọc bằng giọng máy: không ký hiệu, không chữ Hán, số viết bằng chữ. Không chửi thề, không tục, không miệt thị vùng miền, dân tộc, giới tính hay người khuyết tật; nếu truyện gốc có chi tiết tục thì chuyển thể kín đáo hoặc báo không phù hợp."
+}

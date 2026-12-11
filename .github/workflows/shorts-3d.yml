@@ -1,0 +1,245 @@
+# 60 Shorts 3D truyện cười dân gian (9:16, 30 fps, 40–55 s), mỗi lần chạy một phim trong films/shorts/queue.json:
+# Claude API đọc bản kể nguồn và viết kịch bản → giọng VieNeu + kiểm tra nghe (Whisper) → render 3D (kit cine3d/opus3d +
+# Lemo-Opuscar, SwiftShader trên CPU) chia 8 máy → nhạc ACE-Step, tiếng động tổng hợp, ducking → master −14 LUFS → QA
+# theo AGENT & QA → artifact "shorts-NNN" (MP4, thumbnail, phụ đề, kịch bản, SEO, QA, nguồn), giữ 7 ngày.
+# Chạy: push films/shorts/start.json {"lanes": [[0, 3, ...], [1, 4, ...], [2, 5, ...]]} — mỗi làn chạy lần lượt, phim xong
+# thì tự gọi phim kế tiếp của làn đó. Hoặc chạy tay một phim (index trong queue.json).
+name: Shorts 3D
+
+on:
+  workflow_dispatch:
+    inputs:
+      index: {description: "Số thứ tự trong films/shorts/queue.json (0 = phim đầu)", required: true, type: string}
+      rest: {description: "Các index còn lại của làn này, cách nhau dấu phẩy (tự gọi tiếp)", default: "", type: string}
+      model: {description: "Model viết kịch bản", default: "claude-opus-5-5", type: string}
+  push:
+    paths: ["films/shorts/start.json"]
+
+concurrency: {group: "shorts-${{ inputs.index || 'kick' }}", cancel-in-progress: false}
+permissions: {contents: read, actions: write}
+
+env:
+  FS: skills/film-studio/cine3d
+  SH: skills/film-studio/cine3d/shorts
+  KIT_REPO: https://github.com/thuexemayhanoi/video-youtube
+  KIT_SHA: bfde1b048ee81c57ff95ad6377adb84b4f2aa3a0      # nhánh cine3d-opus3d, v2.1
+  LEMO_REPO: https://github.com/lemomo-ai/lemo-opuscar.git
+  LEMO_SHA: 439b98af08b04400f8fd8a8dd19cd773c0c96532
+  MACHINES: "8"
+
+jobs:
+  kick:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start one run per lane
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' > lanes.txt
+          import json
+          for lane in json.load(open("films/shorts/start.json"))["lanes"]:
+              if lane: print(lane[0], ",".join(str(x) for x in lane[1:]))
+          PY
+          while read -r i rest; do
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/shorts-3d.yml/dispatches" -f ref="$GITHUB_REF_NAME" \
+              -f "inputs[index]=$i" -f "inputs[rest]=${rest:-}" && echo "started index $i (then: ${rest:-none})"
+          done < lanes.txt
+
+  script:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      groups: ${{ steps.groups.outputs.groups }}
+      no: ${{ steps.req.outputs.no }}
+      music: ${{ steps.req.outputs.music }}
+      dur: ${{ steps.groups.outputs.dur }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - id: req
+        name: Pick the film from the queue
+        env: {IDX: "${{ inputs.index }}"}
+        run: |
+          set -euo pipefail
+          mkdir -p plan
+          python3 - <<'PY'
+          import json, os
+          q = json.load(open("films/shorts/queue.json", encoding="utf-8"))
+          r = q[int(os.environ["IDX"])]
+          json.dump(r, open("plan/request.json", "w", encoding="utf-8"), ensure_ascii=False)
+          P = json.load(open(f"skills/film-studio/cine3d/shorts/series/{r['series']}.json", encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"no={r['no']}\nmusic={P['music']}\n")
+          print(json.dumps(r, ensure_ascii=False))
+          PY
+      - name: Script (Claude API; at most one more call to fix the length)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq poppler-utils >/dev/null || true
+          pip install --quiet "anthropic>=0.80"
+          case "$MODEL" in claude-opus-5-5|claude-sonnet-5-5) ;; *) MODEL=claude-opus-5-5;; esac
+          python3 -I "$SH/plan_shorts.py" plan/request.json plan --model "$MODEL"
+          python3 -c "import json; u=json.load(open('plan/usage.json')); print(f\"::notice title=Claude API::{u['calls']} lần gọi · {u['input_tokens']}+{u['output_tokens']} token ≈ {u['est_cost_usd']} USD ({u['served_by']})\")"
+      - name: Voices (VieNeu-TTS) and listening check (Whisper)
+        run: |
+          set -euo pipefail
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp"; } && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
+          grep -m1 'model name' /proc/cpuinfo; nproc
+          bash ~/.claude/skills/vieneu-tts/scripts/install.sh models
+          PY=$HOME/.local/share/vieneu-tts/venv/bin/python
+          python3 -I "$SH/prep_shorts.py" lines plan/script.json plan/lines.json
+          $PY -I ~/.claude/skills/vieneu-tts/scripts/vntts.py lines plan/lines.json plan/voice
+          $PY -I "$SH/prep_shorts.py" timeline plan/script.json plan/voice film
+          $PY "$SH/voice_qa.py" plan/lines.json film/voice film/voice_qa.json || true
+          cp plan/script.json plan/usage.json plan/request.json film/
+      - id: groups
+        name: Cut shots into segments of at most 3 s and spread them over the render machines
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, math, os
+          t = json.load(open("film/timeline.json")); fps = t["fps"]; seg = []
+          for s in t["shots"]:
+              f0, f1 = round(s["t0"] * fps), round(s["t1"] * fps); n = max(1, math.ceil((f1 - f0) / 90))
+              cut = [f0 + round((f1 - f0) * k / n) for k in range(n + 1)]
+              for k in range(n):
+                  seg.append({"id": f"{s['id']}{'abcdefghij'[k]}", "shot": s["id"], "t0": round(cut[k] / fps, 6), "t1": round(cut[k + 1] / fps, 6), "frames": cut[k + 1] - cut[k]})
+          json.dump(seg, open("film/segments.json", "w"), indent=1)
+          m = int(os.environ["MACHINES"]); g = [[] for _ in range(m)]; load = [0] * m
+          for s in sorted(seg, key=lambda s: -s["frames"]):
+              i = load.index(min(load)); g[i].append(s["id"]); load[i] += s["frames"] + 20
+          print("groups=" + json.dumps([{"g": f"r{k + 1}", "ids": " ".join(x)} for k, x in enumerate(g) if x]))
+          print(f"dur={t['dur']}")
+          PY
+          cat "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: "sh${{ inputs.index }}-film", path: film/, retention-days: 2, overwrite: true}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "sh${{ inputs.index }}-plan", path: plan/, retention-days: 2, overwrite: true}
+
+  music:
+    needs: script
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - id: cpu
+        run: echo "id=$(grep -m1 'model name' /proc/cpuinfo | md5sum | cut -c1-10)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/acestep/src
+          key: acestep-${{ hashFiles('skills/acestep-music/scripts/install.sh') }}-${{ steps.cpu.outputs.id }}
+      - name: Music bed (series style)
+        env: {CAP: "${{ needs.script.outputs.music }}", DUR: "${{ needs.script.outputs.dur }}"}
+        run: |
+          set -euo pipefail
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp"; } && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
+          bash ~/.claude/skills/acestep-music/scripts/install.sh
+          mkdir -p music
+          python3 -I ~/.claude/skills/acestep-music/scripts/music.py "$CAP" --duration "$(python3 -c "print(float('$DUR') + 4)")" --out music/bed.wav --seed 42
+      - uses: actions/upload-artifact@v4
+        with: {name: "sh${{ inputs.index }}-music", path: music/, retention-days: 2, overwrite: true}
+
+  render:
+    needs: script
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.script.outputs.groups) }}
+    name: render (${{ matrix.group.g }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Kit, Lemo-Opuscar, browser and fonts (pinned commits)
+        run: |
+          set -euo pipefail
+          grep -m1 'model name' /proc/cpuinfo; nproc
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp"; } && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
+          git init -q kit && git -C kit fetch -q --depth 1 "$KIT_REPO" "$KIT_SHA" && git -C kit checkout -q FETCH_HEAD
+          git init -q lemo && git -C lemo fetch -q --depth 1 "$LEMO_REPO" "$LEMO_SHA" && git -C lemo checkout -q FETCH_HEAD
+          ( cd lemo && npm install --no-audit --no-fund --loglevel=error && node node_modules/playwright-core/cli.js install chromium-headless-shell >/dev/null )
+      - uses: actions/cache@v4
+        with:
+          path: kit/cine3d/opus3d/assets
+          key: opus3d-assets-${{ env.KIT_SHA }}
+      - name: Kit assets (CC0 textures, OFL fonts)
+        run: sh kit/cine3d/opus3d/tools/fetch_assets.sh
+      - uses: actions/download-artifact@v4
+        with: {name: "sh${{ inputs.index }}-film", path: film}
+      - name: Render ${{ matrix.group.ids }}
+        env: {LEMO_ANGLE: swiftshader, STYLE: stylized}
+        run: |
+          set -euo pipefail
+          cp "$SH/index.html" "$SH/scene.js" film/
+          ln -sfn "$PWD/kit/cine3d/opus3d" film/_kit
+          LIB=$PWD/lemo bash "$FS/render3d.sh" film shots "${{ matrix.group.ids }}" 1080x1920 2 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: "sh${{ inputs.index }}-shots-${{ matrix.group.g }}", path: shots/, retention-days: 2, overwrite: true}
+
+  finish:
+    needs: [script, music, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v4
+        with: {name: "sh${{ inputs.index }}-film", path: film}
+      - uses: actions/download-artifact@v4
+        with: {name: "sh${{ inputs.index }}-music", path: music}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "sh${{ inputs.index }}-shots-*", path: shots, merge-multiple: true}
+      - name: Sound, master, package and QA
+        run: |
+          set -euo pipefail
+          { sudo apt-get update -qq || echo "apt-get update: một kho gói lỗi, cài tiếp"; } && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+          pip install --quiet numpy scipy soundfile
+          python3 -I "$FS/mix3d.py" film mix.wav --music music/bed.wav
+          RC=0; python3 -I "$SH/finish_shorts.py" film shots mix.wav out --no "${{ needs.script.outputs.no }}" || RC=$?
+          cp film/voice_qa.json film/usage.json out/ 2>/dev/null || true
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          q = json.load(open("out/qa.json")); u = json.load(open("film/usage.json"))
+          print(f"### Phim {q['no']} — {q['file']}\n\nQA **{q['result']}** · {q['duration']} s · {q['size_mb']} MB · Claude API ≈ {u['est_cost_usd']} USD\n")
+          for c in q["checks"]: print(f"- {'✅' if c['ok'] else '❌'} {c['name']}: {c['value']}")
+          PY
+          exit $RC
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "shorts-${{ needs.script.outputs.no }}", path: out/, retention-days: 7, overwrite: true}
+      - name: Remove this run's working artifacts
+        if: always()
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[] | select(.name | startswith("sh${{ inputs.index }}-")) | select(.name | endswith("-plan") | not) | .id'); do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" >/dev/null && echo "deleted artifact $id"
+          done
+
+  next:
+    needs: [script, music, render, finish]
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.rest != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Start the next film of this lane
+        env: {GH_TOKEN: "${{ github.token }}", REST: "${{ inputs.rest }}"}
+        run: |
+          set -euo pipefail
+          NEXT=${REST%%,*}; LEFT=""; [ "$REST" = "$NEXT" ] || LEFT=${REST#*,}
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/shorts-3d.yml/dispatches" -f ref="$GITHUB_REF_NAME" \
+            -f "inputs[index]=$NEXT" -f "inputs[rest]=$LEFT" -f "inputs[model]=${{ inputs.model }}"
+          echo "started index $NEXT (then: ${LEFT:-none})"

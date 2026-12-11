@@ -1,0 +1,65 @@
+{
+ "name": "Bác Ba Phi",
+ "region": "Nam Bộ (rừng U Minh, Cà Mau)",
+ "set": "mekong",
+ "time": "golden",
+ "kicker": "TIẾNG CƯỜI BÁC BA PHI",
+ "accent": "#d08a2a",
+ "music": "Southern Vietnamese don ca tai tu style instrumental, dan kim moon lute, dan tranh, slide guitar, warm, humorous storytelling, cinematic",
+ "style_note": "Rừng tràm U Minh, bờ kênh, chòi lá, hoàng hôn vàng cam; Bác Ba Phi đẹp lão, phong độ, áo bà ba đen, khăn rằn, giọng Nam Bộ kể chuyện phét tỉnh bơ. Truyện kể ngôi thứ nhất (tui).",
+ "cast": {
+  "baphi": {
+   "name": "Bác Ba Phi",
+   "role": "dan",
+   "voice": "Thái Sơn",
+   "hero": true,
+   "colors": {
+    "robe": "#1c1a1e",
+    "inner": "#2a2628",
+    "sashCol": "#8a2a24",
+    "hat": "nondau",
+    "hatCol": "#d8c08a",
+    "age": 0.35,
+    "skin": "#c08658",
+    "mustache": "thin",
+    "height": 1.0
+   }
+  },
+  "khach": {
+   "name": "Khách",
+   "role": "dan",
+   "voice": "Đức Trí",
+   "colors": {
+    "robe": "#3a5a6a",
+    "inner": "#d8ccb0",
+    "hat": "khan",
+    "age": 0.2
+   }
+  },
+  "chau": {
+   "name": "Cậu trai",
+   "role": "linh",
+   "voice": "Minh Triết",
+   "colors": {
+    "robe": "#4a6a3a",
+    "hat": "none",
+    "age": 0
+   }
+  },
+  "vo": {
+   "name": "Bác gái",
+   "role": "coDiem",
+   "voice": "Kim Thanh",
+   "colors": {
+    "robe": "#2a2a30",
+    "inner": "#3a3638",
+    "sashCol": "#7a2a2a",
+    "hat": "none",
+    "age": 0.3
+   }
+  }
+ },
+ "narrator": "Thục Đoan",
+ "id": "BP",
+ "rules": "Viết kịch bản phim hoạt hình 3D dọc (YouTube Shorts) dài 40–55 giây, tiếng Việt, cho thanh thiếu niên và người lớn. Chuyển thể bằng lời của mình từ bản kể nguồn được cung cấp (không chép nguyên câu dài của nguồn), giữ đúng nhân vật, mâu thuẫn và cú chốt của truyện gốc, không thêm tình tiết làm đổi ý nghĩa truyện. Câu đầu tiên là hook gây tò mò, đọc xong trong 3 giây. Có cao trào và cú chốt gây cười ở cuối. Lời thoại thông minh, tự nhiên, câu ngắn (mỗi câu tối đa khoảng 22 tiếng), dễ đọc bằng giọng máy: không ký hiệu, không chữ Hán, số viết bằng chữ. Không chửi thề, không tục, không miệt thị vùng miền, dân tộc, giới tính hay người khuyết tật; nếu truyện gốc có chi tiết tục thì chuyển thể kín đáo hoặc báo không phù hợp."
+}
