@@ -1,0 +1,16 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "served_by": "claude-opus-5-5",
+ "request_id": null,
+ "stop_reason": "end_turn",
+ "input_tokens": 4004,
+ "output_tokens": 5167,
+ "est_cost_usd": 0.1194,
+ "note": "estimate at list prices; output tokens include thinking",
+ "words": 185,
+ "paragraphs": 5,
+ "pictures": 4,
+ "est_voice_s": 52.9,
+ "plan_reused": true
+}

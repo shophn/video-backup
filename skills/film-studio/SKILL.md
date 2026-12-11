@@ -70,22 +70,36 @@ extra pixels); plan pictures for a 10-minute episode as an overnight queue, or r
 
 ## Film via Claude API (no Claude Code quota)
 
-When the owner makes many films, run them on GitHub Actions instead of in a Claude Code session:
-`.github/workflows/film-api.yml`. Claude (Anthropic API, secret `ANTHROPIC_API_KEY`) writes the whole plan in one
-call; free GitHub runners (public repo) narrate, draw the pictures in parallel (one job per picture), make the
-music, assemble and run the QA gate. Start it with an issue titled `Phim: <chủ đề>` (owner only; optional body lines
-`thời lượng: 2 phút`, `kiểu: storybook`, `model: sonnet`), with Actions > Run workflow, or by pushing a request file
-to `films/requests/` (see its README). The film, `youtube.txt` (title, description with credits, tags, facts to
-check) and the QA report come back as the run's artifact, and as a comment on the issue.
+When the owner makes many films, run them on GitHub Actions instead of in a Claude Code session. Claude (Anthropic
+API, secret `ANTHROPIC_API_KEY`) writes the whole plan of a film in one call; free GitHub runners (public repo)
+narrate, draw the pictures in parallel, make the music, assemble and run the QA gate. Three workflows:
 
+- `.github/workflows/film-core.yml` — one film (reusable): plan (or a stored plan, no API call) → voice, character
+  sheet, scene groups (`per_job` pictures per job), music → assemble + QA → result. Artifacts are prefixed with the
+  film's key. A few narration lines the speech check hears differently do not stop the film: it ends as `review`
+  with the lines to listen to (in `report.md` and `youtube.txt`); any other failed check fails the film.
+- `.github/workflows/film-api.yml` — a single film: an issue titled `Phim: <chủ đề>` (owner only; optional body
+  lines `thời lượng: 2 phút`, `kiểu: storybook`, `model: sonnet`), Actions > Run workflow, or a request file pushed
+  to `films/requests/` (see its README). The film comes back as the run's artifact `film-<title>`.
+- `.github/workflows/film-batch.yml` — a whole list (for example an Excel sheet of 211 films), a few films per run:
+  `films/README.md` has the steps. A run picks the next films of the queue within its API budget, makes them,
+  stores the results in the queue and `films/out/<queue>/<key>/` (plan, script, subtitles, YouTube kit, QA), then
+  starts the next run until the queue is done, the budget is spent or the queue is paused.
+
+Scripts:
+- `scripts/film_queue.py` — the queue: `import` an Excel sheet (Vietnamese or English headers, durations such as
+  `8 phút`, `8-10`, `08:30`), `status`, `estimate` (API cost and runner hours), `budget`, `next`, `record`, `mark`,
+  `export` (results to a new Excel file). A new queue has budget 0: nothing is bought until the owner approves one.
 - `scripts/film_request.py` — the event (form, issue, request file) → `request.json`.
 - `scripts/api_director.py` — one structured-output call: characters, scenes, paragraphs with camera move and
   effect, music caption, end card, YouTube text, facts to check → `script.md`, `images.json`, `usage.json` (tokens,
-  estimated cost). Default model `claude-opus-5-5` (effort high, server-side refusal fallback on).
+  estimated cost). Default model `claude-opus-5-5` (effort high, server-side refusal fallback on). `--plan` rebuilds
+  the outputs from a stored plan and keeps the first call's cost.
 - `scripts/draw_shot.sh` — one picture of the plan (character sheet first, scenes with it as reference).
 - `scripts/cut_film.py` — narration timings → camera-move shots (cut 0.35 s before each paragraph, long shots split),
   end card, effects list, total length.
 - `scripts/film_package.py` — the upload kit and a short report.
+- `scripts/film_result.py` — the result of one film for the queue (status done, review or failed, and where).
 
 ## Helpers
 - `scripts/kenburns.sh img.png 6 out.mp4 in|out|left|right` — a still as a slow camera move.

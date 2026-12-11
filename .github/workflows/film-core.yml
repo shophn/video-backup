@@ -1,0 +1,314 @@
+name: Film core
+
+# Một phim minh hoạ tiếng Việt, gọi từ "Film via Claude API" (một phim) và "Film batch" (hàng đợi nhiều phim).
+#   - plan: Claude API viết kịch bản và kế hoạch hình (một lần gọi), hoặc dùng lại kịch bản đã lưu (không tốn tiền);
+#   - voice, sheet, scenes, music: máy miễn phí của GitHub đọc giọng, vẽ ảnh (mỗi job vài ảnh), tạo nhạc;
+#   - assemble: ghép, QA; result: ghi kết quả cho hàng đợi (kể cả khi lỗi, để lần sau dùng lại kịch bản).
+# Mọi artifact có tiền tố KEY để nhiều phim chạy chung một lần chạy: KEY-plan, KEY-voice, KEY-img-*, KEY-music,
+# KEY-meta, KEY-result và phim KEY-<tên phim>.
+
+on:
+  workflow_call:
+    inputs:
+      key: {description: "Tiền tố artifact, ví dụ f001", required: true, type: string}
+      request: {description: "JSON yêu cầu: topic, seconds, style, model, notes", required: true, type: string}
+      plan_dir: {description: "Thư mục trong repo có plan.json đã lưu (dùng lại, không gọi API)", default: "", type: string}
+      plan_ref: {description: "Commit chứa plan_dir, nếu mới hơn commit của lần chạy", default: "", type: string}
+      issue: {description: "Số issue để báo tiến độ", default: "", type: string}
+      per_job: {description: "Số ảnh mỗi job vẽ", default: 4, type: number}
+    secrets:
+      ANTHROPIC_API_KEY: {required: false}
+
+env:
+  FS: skills/film-studio/scripts
+  KEY: ${{ inputs.key }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      groups: ${{ steps.director.outputs.groups }}
+      name: ${{ steps.director.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Claude writes the film (one API call), or a stored plan is reused
+        id: director
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          REQUEST: ${{ inputs.request }}
+          PLAN_DIR: ${{ inputs.plan_dir }}
+          PLAN_REF: ${{ inputs.plan_ref }}
+          PER_JOB: ${{ inputs.per_job }}
+        run: |
+          set -euo pipefail
+          mkdir -p plan
+          if [ -n "$PLAN_DIR" ] && [ ! -f "$PLAN_DIR/plan.json" ] && [ -n "$PLAN_REF" ]; then
+            git fetch -q --depth=1 origin "$PLAN_REF" && git checkout -q FETCH_HEAD -- "$PLAN_DIR" || true
+          fi
+          printf '%s' "$REQUEST" | python3 -c "import json,sys; json.dump(json.load(sys.stdin), open('plan/request.json','w'), ensure_ascii=False, indent=1)"
+          MODEL=$(python3 -c "import json; print(json.load(open('plan/request.json'))['model'])")
+          SEC=$(python3 -c "import json; print(int(json.load(open('plan/request.json'))['seconds']))")
+          if [ -n "$PLAN_DIR" ] && [ -f "$PLAN_DIR/plan.json" ]; then
+            echo "Dùng lại kịch bản đã lưu ở $PLAN_DIR, không gọi API"
+            python3 -I "$FS/api_director.py" plan/request.json plan --model "$MODEL" --plan "$PLAN_DIR/plan.json"
+          else
+            pip install -q anthropic
+            echo "anthropic $(python3 -c 'import anthropic; print(anthropic.__version__)')"
+            MAXT=$(( SEC * 40 + 16000 )); [ $MAXT -lt 32000 ] && MAXT=32000; [ $MAXT -gt 128000 ] && MAXT=128000
+            python3 -I "$FS/api_director.py" plan/request.json plan --model "$MODEL" --max-tokens "$MAXT"
+          fi
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os, re, unicodedata
+          ids = [i["id"] for i in json.load(open("plan/images.json")) if i["id"] != "char"]
+          n = max(1, int(float(os.environ["PER_JOB"])))
+          groups = [{"g": f"g{k // n + 1:02d}", "ids": " ".join(ids[k:k + n])} for k in range(0, len(ids), n)]
+          print("groups=" + json.dumps(groups))
+          t = unicodedata.normalize("NFKD", json.load(open("plan/plan.json"))["title"].replace("đ", "d").replace("Đ", "D"))
+          print("name=" + (re.sub(r"[^A-Za-z0-9]+", "-", t.encode("ascii", "ignore").decode()).strip("-")[:60] or "film"))
+          PY
+          { echo "### $KEY"; echo '```'; cat plan/script.md; echo '```'; echo; echo '```json'; cat plan/usage.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ inputs.key }}-plan", path: plan/, retention-days: 30, overwrite: true, if-no-files-found: ignore}
+      - name: Tell the issue
+        if: inputs.issue != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ inputs.issue }}
+        run: |
+          python3 - > body.md <<'PY'
+          import json, os
+          p, u = json.load(open("plan/plan.json")), json.load(open("plan/usage.json"))
+          run = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          print(f"Đã viết xong kịch bản **{p['title']}**: {u['paragraphs']} đoạn, {u['pictures']} ảnh, khoảng "
+                f"{u['est_voice_s']} giây lời. Claude API: {u.get('input_tokens')} + {u.get('output_tokens')} token, "
+                f"ước tính {u.get('est_cost_usd')} USD.\n\nĐang đọc giọng, vẽ ảnh và tạo nhạc. Theo dõi: {run}")
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/issues/$N/comments" -F body=@body.md >/dev/null
+
+  voice:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v4
+        with: {name: "${{ inputs.key }}-plan", path: plan}
+      - name: Install vieneu-tts
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
+          grep -m1 'model name' /proc/cpuinfo; nproc
+          bash ~/.claude/skills/vieneu-tts/scripts/install.sh models
+      - name: Narration with QA
+        run: |
+          set -euo pipefail
+          RC=0; "$HOME/.local/share/vieneu-tts/venv/bin/python" -I ~/.claude/skills/vieneu-tts/scripts/vntts.py narrate plan/script.md voice --retry 3 || RC=$?
+          cat voice/qa_report.md >> "$GITHUB_STEP_SUMMARY" || true
+          # A few short lines the speech recogniser hears differently do not stop the film: it is finished and marked
+          # "review" with the lines to listen to. Any other failed check (empty lines, loudness, licence) stops it.
+          python3 - "$RC" <<'PY'
+          import json, sys
+          r = json.load(open("voice/qa_report.json"))
+          bad = [c["name"] for c in r["checks"] if not c["ok"] and c["name"] != "Không đoạn bị gắn cờ"]
+          if bad or (sys.argv[1] != "0" and not r["issues"]):
+              sys.exit(f"voice QA failed: {bad or 'narrate exit ' + sys.argv[1]}")
+          print(f"voice QA: {len(r['issues'])} dòng cần nghe lại" if r["issues"] else "voice QA PASS")
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ inputs.key }}-voice", path: voice/, retention-days: 30, overwrite: true}
+
+  sheet:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: "${{ inputs.key }}-plan", path: plan}
+      - id: cpu
+        run: |
+          grep -m1 'model name' /proc/cpuinfo; nproc; df -h / | tail -1
+          echo "id=$(grep -m1 'model name' /proc/cpuinfo | md5sum | cut -c1-10)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/sdcpp/src
+          key: sdcpp-${{ hashFiles('skills/sdcpp-image/scripts/install.sh') }}-${{ steps.cpu.outputs.id }}
+      - name: Install sdcpp-image
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
+          bash ~/.claude/skills/sdcpp-image/scripts/install.sh
+      - name: Character sheet
+        run: bash "$FS/draw_shot.sh" plan/images.json char img
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ inputs.key }}-img-char", path: img/, retention-days: 30, overwrite: true}
+
+  scenes:
+    needs: [plan, sheet]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: "${{ inputs.key }}-plan", path: plan}
+      - uses: actions/download-artifact@v4
+        with: {name: "${{ inputs.key }}-img-char", path: img}
+      - id: cpu
+        run: |
+          grep -m1 'model name' /proc/cpuinfo; nproc
+          echo "id=$(grep -m1 'model name' /proc/cpuinfo | md5sum | cut -c1-10)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/sdcpp/src
+          key: sdcpp-${{ hashFiles('skills/sdcpp-image/scripts/install.sh') }}-${{ steps.cpu.outputs.id }}
+      - name: Install sdcpp-image
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
+          bash ~/.claude/skills/sdcpp-image/scripts/install.sh
+      - name: Scenes ${{ matrix.group.ids }}
+        env:
+          IDS: ${{ matrix.group.ids }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          for SCENE in $IDS; do
+            S=$(date +%s)
+            bash "$FS/draw_shot.sh" plan/images.json "$SCENE" img
+            cp "img/$SCENE.png" out/
+            echo "$SCENE: $(( $(date +%s) - S )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ inputs.key }}-img-${{ matrix.group.g }}", path: out/, retention-days: 30, overwrite: true}
+
+  music:
+    needs: [plan, voice]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: "${{ inputs.key }}-plan", path: plan}
+      - uses: actions/download-artifact@v4
+        with: {name: "${{ inputs.key }}-voice", path: voice}
+      - id: cpu
+        run: |
+          grep -m1 'model name' /proc/cpuinfo; nproc
+          echo "id=$(grep -m1 'model name' /proc/cpuinfo | md5sum | cut -c1-10)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/acestep/src
+          key: acestep-${{ hashFiles('skills/acestep-music/scripts/install.sh') }}-${{ steps.cpu.outputs.id }}
+      - name: Install acestep-music
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
+          bash ~/.claude/skills/acestep-music/scripts/install.sh
+      - name: Music bed for the whole film
+        run: |
+          set -euo pipefail
+          TOTAL=$(python3 -I "$FS/cut_film.py" plan voice img out --total-only)
+          DUR=$(python3 -c "print(min(240.0, $TOTAL))")   # longer films loop the bed under the voice
+          CAP=$(python3 -c "import json; print(json.load(open('plan/plan.json'))['music']['caption'])")
+          mkdir -p music
+          python3 -I ~/.claude/skills/acestep-music/scripts/music.py "$CAP" --duration "$DUR" --out music/bed.wav --seed 42
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ inputs.key }}-music", path: music/, retention-days: 30, overwrite: true}
+
+  assemble:
+    needs: [plan, voice, sheet, scenes, music]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      NAME: ${{ needs.plan.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: "${{ inputs.key }}-plan", path: plan}
+      - uses: actions/download-artifact@v4
+        with: {name: "${{ inputs.key }}-voice", path: voice}
+      - uses: actions/download-artifact@v4
+        with: {name: "${{ inputs.key }}-music", path: music}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "${{ inputs.key }}-img-*", path: img, merge-multiple: true}
+      - name: Install ffmpeg and fonts
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fonts-dejavu-core >/dev/null
+          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
+      - name: Cut, effects, assemble, QA
+        id: build
+        run: |
+          set -euo pipefail
+          python3 -I "$FS/cut_film.py" plan voice img out
+          TOTAL=$(python3 -c "import json; print(json.load(open('out/film.json'))['total_s'])")
+          python3 -I "$FS/sfx_track.py" out/sfx.json "$TOTAL" out/sfx.wav
+          mkdir -p film meta
+          bash "$FS/assemble.sh" out/parts.txt voice/narration.wav voice/narration.srt "film/$NAME.mp4" music/bed.wav -12 out/sfx.wav
+          QA=0; python3 -I "$FS/qa_film.py" "film/$NAME.mp4" --expect "$TOTAL" || QA=$?
+          echo "qa=$QA" >> "$GITHUB_OUTPUT"
+          cp plan/script.md plan/plan.json plan/usage.json voice/narration.srt voice/qa_report.md film/
+          python3 -I "$FS/film_package.py" plan "film/$NAME.mp4" film voice/qa_report.json | tee film/report.md >> "$GITHUB_STEP_SUMMARY"
+          cp film/report.md film/youtube.txt voice/narration.srt out/film.json meta/
+          cp voice/qa_report.json meta/voice_qa.json
+          cp "film/$NAME.qa.json" meta/qa.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ inputs.key }}-meta", path: meta/, retention-days: 30, overwrite: true, if-no-files-found: ignore}
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ inputs.key }}-${{ needs.plan.outputs.name }}", path: film/, retention-days: 30, overwrite: true}
+      - name: Fail when QA failed
+        if: steps.build.outputs.qa != '0'
+        run: exit 1
+
+  result:
+    needs: [plan, voice, sheet, scenes, music, assemble]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {name: "${{ inputs.key }}-plan", path: plan}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {name: "${{ inputs.key }}-meta", path: meta}
+      - name: Result of this film
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 -I "$FS/film_result.py" "$KEY" plan meta result | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ inputs.key }}-result", path: result/, retention-days: 30, overwrite: true}
+      - name: Tell the issue
+        if: inputs.issue != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ inputs.issue }}
+        run: |
+          python3 - > body.md <<'PY'
+          import json, os
+          r = json.load(open("result/result.json"))
+          run = r["run_url"]
+          if r["status"] == "done":
+              print(open("result/report.md").read() + f"\n\nTải phim (mục Artifacts, tên {r['artifact']}): {run}")
+          else:
+              print(f"Phim chưa xong: lỗi ở bước **{r['failed_at']}**. Xem lần chạy: {run}")
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/issues/$N/comments" -F body=@body.md >/dev/null

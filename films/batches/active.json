@@ -1,0 +1,1 @@
+{"queue": "films/queue/batch-test.json", "count": 2, "parallel": 2, "per_job": 2, "chain": true, "retry": true}

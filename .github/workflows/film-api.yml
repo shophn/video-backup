@@ -4,8 +4,8 @@ name: Film via Claude API
 #   - Claude API viết toàn bộ kịch bản và kế hoạch hình (một lần gọi, trả theo token, secret ANTHROPIC_API_KEY);
 #   - các máy miễn phí của GitHub (repo công khai) đọc giọng, vẽ ảnh song song, tạo nhạc, ghép, QA.
 # Gọi từ điện thoại: mở issue có tiêu đề "Phim: <chủ đề>" (chỉ chủ repo), hoặc Actions > Film via Claude API >
-# Run workflow. Kết quả: artifact "film-..." của lần chạy, kèm bình luận trong issue.
-# Công cụ: skills/film-studio/scripts/{film_request,api_director,draw_shot,cut_film,film_package}.
+# Run workflow, hoặc đẩy một file films/requests/*.json. Kết quả: artifact "film-<tên phim>" của lần chạy.
+# Các bước nằm trong film-core.yml (dùng chung với "Film batch"); công cụ ở skills/film-studio/scripts.
 
 on:
   workflow_dispatch:
@@ -25,25 +25,20 @@ permissions:
   contents: read
   issues: write
 
-env:
-  FS: skills/film-studio/scripts
-
 jobs:
-  plan:
+  request:
     if: >-
       github.event_name != 'issues' ||
       (github.event.issue.author_association == 'OWNER' && startsWith(github.event.issue.title, 'Phim:'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     outputs:
-      scenes: ${{ steps.director.outputs.scenes }}
-      name: ${{ steps.director.outputs.name }}
+      request: ${{ steps.req.outputs.request }}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
       - name: Read the request
+        id: req
         env:
           EVENT: ${{ github.event_name }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
@@ -60,213 +55,16 @@ jobs:
             REQUEST_FILE=$(git diff --name-only --diff-filter=AM "$BEFORE" "$GITHUB_SHA" -- 'films/requests/*.json' | tail -1)
             export REQUEST_FILE
           fi
-          mkdir -p plan
-          python3 -I "$FS/film_request.py" plan/request.json
-      - name: Claude writes the film (one API call)
-        id: director
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          set -euo pipefail
-          pip install -q anthropic
-          echo "anthropic $(python3 -c 'import anthropic; print(anthropic.__version__)')"
-          MODEL=$(python3 -c "import json; print(json.load(open('plan/request.json'))['model'])")
-          python3 -I "$FS/api_director.py" plan/request.json plan --model "$MODEL"
-          python3 - >> "$GITHUB_OUTPUT" <<'PY'
-          import json, re, unicodedata
-          imgs = json.load(open("plan/images.json"))
-          print("scenes=" + json.dumps([i["id"] for i in imgs if i["id"] != "char"]))
-          t = unicodedata.normalize("NFKD", json.load(open("plan/plan.json"))["title"].replace("đ", "d").replace("Đ", "D"))
-          print("name=" + (re.sub(r"[^A-Za-z0-9]+", "-", t.encode("ascii", "ignore").decode()).strip("-")[:60] or "film"))
-          PY
-          { echo '```'; cat plan/script.md; echo '```'; echo; echo '```json'; cat plan/usage.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with: {name: plan, path: plan/, retention-days: 30}
-      - name: Tell the issue
-        if: github.event_name == 'issues'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          N: ${{ github.event.issue.number }}
-        run: |
-          python3 - > body.md <<'PY'
-          import json, os
-          p, u = json.load(open("plan/plan.json")), json.load(open("plan/usage.json"))
-          run = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
-          print(f"Đã viết xong kịch bản **{p['title']}**: {u['paragraphs']} đoạn, {u['pictures']} ảnh, khoảng "
-                f"{u['est_voice_s']} giây lời. Claude API: {u.get('input_tokens')} + {u.get('output_tokens')} token, "
-                f"ước tính {u.get('est_cost_usd')} USD.\n\nĐang đọc giọng, vẽ ảnh và tạo nhạc. Theo dõi: {run}")
-          PY
-          gh api "repos/$GITHUB_REPOSITORY/issues/$N/comments" -F body=@body.md >/dev/null
+          python3 -I skills/film-studio/scripts/film_request.py request.json
+          echo "request=$(python3 -c "import json; print(json.dumps(json.load(open('request.json')), ensure_ascii=False))")" >> "$GITHUB_OUTPUT"
 
-  voice:
-    needs: plan
-    runs-on: ubuntu-24.04
-    timeout-minutes: 180
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - uses: actions/download-artifact@v4
-        with: {name: plan, path: plan}
-      - name: Install vieneu-tts
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
-          grep -m1 'model name' /proc/cpuinfo; nproc
-          bash ~/.claude/skills/vieneu-tts/scripts/install.sh models
-      - name: Narration with QA
-        run: |
-          set -euo pipefail
-          "$HOME/.local/share/vieneu-tts/venv/bin/python" -I ~/.claude/skills/vieneu-tts/scripts/vntts.py narrate plan/script.md voice
-          cat voice/qa_report.md >> "$GITHUB_STEP_SUMMARY" || true
-      - uses: actions/upload-artifact@v4
-        with: {name: voice, path: voice/, retention-days: 30}
-
-  sheet:
-    needs: plan
-    runs-on: ubuntu-24.04
-    timeout-minutes: 150
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {name: plan, path: plan}
-      - id: cpu
-        run: |
-          grep -m1 'model name' /proc/cpuinfo; nproc; df -h / | tail -1
-          echo "id=$(grep -m1 'model name' /proc/cpuinfo | md5sum | cut -c1-10)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        with:
-          path: ~/.local/share/sdcpp/src
-          key: sdcpp-${{ hashFiles('skills/sdcpp-image/scripts/install.sh') }}-${{ steps.cpu.outputs.id }}
-      - name: Install sdcpp-image
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
-          bash ~/.claude/skills/sdcpp-image/scripts/install.sh
-      - name: Character sheet
-        run: bash "$FS/draw_shot.sh" plan/images.json char img
-      - uses: actions/upload-artifact@v4
-        with: {name: img-char, path: img/, retention-days: 30}
-
-  scenes:
-    needs: [plan, sheet]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      max-parallel: 20
-      matrix:
-        scene: ${{ fromJSON(needs.plan.outputs.scenes) }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {name: plan, path: plan}
-      - uses: actions/download-artifact@v4
-        with: {name: img-char, path: img}
-      - id: cpu
-        run: |
-          grep -m1 'model name' /proc/cpuinfo; nproc
-          echo "id=$(grep -m1 'model name' /proc/cpuinfo | md5sum | cut -c1-10)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        with:
-          path: ~/.local/share/sdcpp/src
-          key: sdcpp-${{ hashFiles('skills/sdcpp-image/scripts/install.sh') }}-${{ steps.cpu.outputs.id }}
-      - name: Install sdcpp-image
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
-          bash ~/.claude/skills/sdcpp-image/scripts/install.sh
-      - name: Scene ${{ matrix.scene }}
-        env:
-          SCENE: ${{ matrix.scene }}
-        run: |
-          set -euo pipefail
-          bash "$FS/draw_shot.sh" plan/images.json "$SCENE" img
-          mkdir -p out && cp "img/$SCENE.png" out/
-      - uses: actions/upload-artifact@v4
-        with: {name: "img-${{ matrix.scene }}", path: out/, retention-days: 30}
-
-  music:
-    needs: [plan, voice]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {name: plan, path: plan}
-      - uses: actions/download-artifact@v4
-        with: {name: voice, path: voice}
-      - id: cpu
-        run: |
-          grep -m1 'model name' /proc/cpuinfo; nproc
-          echo "id=$(grep -m1 'model name' /proc/cpuinfo | md5sum | cut -c1-10)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        with:
-          path: ~/.local/share/acestep/src
-          key: acestep-${{ hashFiles('skills/acestep-music/scripts/install.sh') }}-${{ steps.cpu.outputs.id }}
-      - name: Install acestep-music
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
-          bash ~/.claude/skills/acestep-music/scripts/install.sh
-      - name: Music bed for the whole film
-        run: |
-          set -euo pipefail
-          TOTAL=$(python3 -I "$FS/cut_film.py" plan voice img out --total-only)
-          DUR=$(python3 -c "print(min(240.0, $TOTAL))")   # longer films loop the bed under the voice
-          CAP=$(python3 -c "import json; print(json.load(open('plan/plan.json'))['music']['caption'])")
-          mkdir -p music
-          python3 -I ~/.claude/skills/acestep-music/scripts/music.py "$CAP" --duration "$DUR" --out music/bed.wav --seed 42
-      - uses: actions/upload-artifact@v4
-        with: {name: music, path: music/, retention-days: 30}
-
-  assemble:
-    needs: [plan, voice, sheet, scenes, music]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    env:
-      NAME: ${{ needs.plan.outputs.name }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {name: plan, path: plan}
-      - uses: actions/download-artifact@v4
-        with: {name: voice, path: voice}
-      - uses: actions/download-artifact@v4
-        with: {name: music, path: music}
-      - uses: actions/download-artifact@v4
-        with: {pattern: "img-*", path: img, merge-multiple: true}
-      - name: Install ffmpeg and fonts
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fonts-dejavu-core >/dev/null
-          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
-      - name: Cut, effects, assemble, QA
-        id: build
-        run: |
-          set -euo pipefail
-          python3 -I "$FS/cut_film.py" plan voice img out
-          TOTAL=$(python3 -c "import json; print(json.load(open('out/film.json'))['total_s'])")
-          python3 -I "$FS/sfx_track.py" out/sfx.json "$TOTAL" out/sfx.wav
-          mkdir -p film
-          bash "$FS/assemble.sh" out/parts.txt voice/narration.wav voice/narration.srt "film/$NAME.mp4" music/bed.wav -12 out/sfx.wav
-          QA=0; python3 -I "$FS/qa_film.py" "film/$NAME.mp4" --expect "$TOTAL" || QA=$?
-          echo "qa=$QA" >> "$GITHUB_OUTPUT"
-          cp plan/script.md plan/plan.json plan/usage.json voice/narration.srt voice/qa_report.md film/
-          python3 -I "$FS/film_package.py" plan "film/$NAME.mp4" film | tee film/report.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with: {name: "film-${{ needs.plan.outputs.name }}", path: film/, retention-days: 30}
-      - name: Tell the issue
-        if: github.event_name == 'issues'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          N: ${{ github.event.issue.number }}
-        run: |
-          { cat film/report.md; echo; echo "Tải phim (mục Artifacts): $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > body.md
-          gh api "repos/$GITHUB_REPOSITORY/issues/$N/comments" -F body=@body.md >/dev/null
-      - name: Fail when QA failed
-        if: steps.build.outputs.qa != '0'
-        run: exit 1
+  film:
+    needs: request
+    uses: ./.github/workflows/film-core.yml
+    with:
+      key: film
+      request: ${{ needs.request.outputs.request }}
+      issue: ${{ github.event_name == 'issues' && format('{0}', github.event.issue.number) || '' }}
+      per_job: 1
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

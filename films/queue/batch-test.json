@@ -1,0 +1,77 @@
+{
+ "name": "batch-test",
+ "source": "batch-test.xlsx",
+ "sheet": "Phim",
+ "header_row": 1,
+ "imported": "2026-12-11T12:37:06Z",
+ "columns": {
+  "id": "STT",
+  "topic": "Tên phim",
+  "seconds": "Thời lượng",
+  "style": "Thể loại",
+  "notes": "Ghi chú"
+ },
+ "notes_from_columns": [],
+ "budget_usd": 0.0,
+ "max_attempts": 2,
+ "paused": false,
+ "import_notes": [],
+ "skipped_rows": [],
+ "films": [
+  {
+   "key": "f001",
+   "row": 2,
+   "id": "1",
+   "status": "failed",
+   "sheet_status": "",
+   "request": {
+    "topic": "Sự tích Hồ Gươm: vua Lê Lợi trả gươm thần cho Rùa Vàng",
+    "seconds": 60,
+    "style": "comic-history",
+    "model": "claude-opus-5-5",
+    "notes": "Lô chạy thử: dùng lại kịch bản của lần chạy 48780205731"
+   },
+   "attempts": [
+    {
+     "run_id": 48780205731,
+     "run_url": "https://github.com/shophn/video-backup/actions/runs/48780205731",
+     "status": "failed",
+     "failed_at": "voice",
+     "title": "Sự tích Hồ Gươm",
+     "model": "claude-opus-5-5",
+     "input_tokens": 4004,
+     "output_tokens": 5167,
+     "cost_usd": 0.1194,
+     "plan_reused": false,
+     "plan_saved": true,
+     "note": "lần chạy Film via Claude API đầu tiên; giọng đọc bị gắn cờ 3 câu nên dừng (nay chuyển thành review)"
+    }
+   ]
+  },
+  {
+   "key": "f002",
+   "row": 3,
+   "id": "2",
+   "status": "failed",
+   "sheet_status": "",
+   "request": {
+    "topic": "Sự tích Hồ Gươm (bản sao để thử hai phim chạy song song)",
+    "seconds": 60,
+    "style": "comic-history",
+    "model": "claude-opus-5-5",
+    "notes": "Lô chạy thử: cùng kịch bản với f001"
+   },
+   "attempts": [
+    {
+     "status": "failed",
+     "failed_at": "adopted",
+     "title": "Sự tích Hồ Gươm",
+     "cost_usd": 0,
+     "plan_reused": true,
+     "plan_saved": true,
+     "note": "bản sao kịch bản f001 để thử hai phim song song, không gọi API"
+    }
+   ]
+  }
+ ]
+}

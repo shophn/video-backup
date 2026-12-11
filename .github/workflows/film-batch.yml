@@ -1,0 +1,182 @@
+name: Film batch
+
+# Làm nhiều phim từ một hàng đợi (films/queue/<tên>.json, tạo từ file Excel bằng film_queue.py import), mỗi lần một
+# lô vài phim. Mỗi phim: Claude API viết kịch bản (trong ngân sách budget_usd của hàng đợi; kịch bản đã có thì dùng
+# lại, không tốn tiền), máy GitHub làm phim (film-core.yml). Xong lô: ghi kết quả vào hàng đợi và films/out/<tên>/<key>/
+# (kịch bản, phụ đề, gói YouTube, QA), rồi tự chạy lô tiếp cho tới khi hết phim, hết ngân sách hoặc hàng đợi tạm dừng.
+# Bắt đầu: đẩy films/batches/active.json, ví dụ
+#   {"queue": "films/queue/phim-211.json", "count": 3, "parallel": 3, "per_job": 4, "chain": true, "retry": true}
+# hoặc Actions > Film batch > Run workflow. Dừng: "chain": false, hoặc film_queue.py mark ... hold, hoặc "paused": true
+# trong file hàng đợi. Phim xong nằm ở mục Artifacts của từng lần chạy (KEY-<tên phim>, giữ 30 ngày).
+
+on:
+  workflow_dispatch:
+    inputs:
+      queue: {description: "File hàng đợi (films/queue/....json)", required: true, type: string}
+      count: {description: "Số phim mỗi lô", default: "3", type: string}
+      parallel: {description: "Số phim chạy cùng lúc", default: "3", type: string}
+      per_job: {description: "Số ảnh mỗi job vẽ", default: "4", type: string}
+      chain: {description: "Xong lô thì tự chạy lô tiếp", default: true, type: boolean}
+      retry: {description: "Làm lại phim lỗi (tối đa max_attempts lần)", default: true, type: boolean}
+  push:
+    branches: [claude/festive-tesla-65mj4b]
+    paths: ["films/batches/active.json"]
+  schedule:
+    - cron: "23 */6 * * *"   # chỉ có tác dụng khi file này ở nhánh mặc định: nối lại chuỗi lô nếu bị đứt
+
+concurrency:
+  group: film-batch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  FS: skills/film-studio/scripts
+
+jobs:
+  pick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      films: ${{ steps.pick.outputs.films }}
+      queue: ${{ steps.pick.outputs.queue }}
+      out_dir: ${{ steps.pick.outputs.out_dir }}
+      count: ${{ steps.pick.outputs.count }}
+      parallel: ${{ steps.pick.outputs.parallel }}
+      per_job: ${{ steps.pick.outputs.per_job }}
+      chain: ${{ steps.pick.outputs.chain }}
+      retry: ${{ steps.pick.outputs.retry }}
+      tip: ${{ steps.pick.outputs.tip }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref_name }}"}   # the newest queue, not the one of the commit that started the run
+      - name: Batch settings and the next films
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_QUEUE: ${{ inputs.queue }}
+          IN_COUNT: ${{ inputs.count }}
+          IN_PARALLEL: ${{ inputs.parallel }}
+          IN_PER_JOB: ${{ inputs.per_job }}
+          IN_CHAIN: ${{ inputs.chain }}
+          IN_RETRY: ${{ inputs.retry }}
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import json, os, subprocess
+          e = os.environ
+          if e["EVENT"] == "workflow_dispatch":
+              s = {"queue": e["IN_QUEUE"], "count": e["IN_COUNT"], "parallel": e["IN_PARALLEL"], "per_job": e["IN_PER_JOB"],
+                   "chain": e["IN_CHAIN"] == "true", "retry": e["IN_RETRY"] == "true"}
+          elif os.path.exists("films/batches/active.json"):
+              s = json.load(open("films/batches/active.json"))
+          else:
+              s = {}
+          def num(v, d, lo, hi):
+              try:
+                  return max(lo, min(hi, int(v)))
+              except (TypeError, ValueError):
+                  return d
+          q = str(s.get("queue") or "")
+          ok = q.startswith("films/queue/") and q.endswith(".json") and ".." not in q and os.path.isfile(q)
+          name = os.path.splitext(os.path.basename(q))[0]
+          out = {"queue": q if ok else "", "out_dir": f"films/out/{name}" if ok else "",
+                 "count": num(s.get("count"), 3, 0, 50), "parallel": num(s.get("parallel"), 3, 1, 10),
+                 "per_job": num(s.get("per_job"), 4, 1, 16), "chain": s.get("chain", True) is True,
+                 "retry": s.get("retry", True) is True}
+          films = []
+          if ok and out["count"] > 0:
+              cmd = ["python3", "-I", f"{e['FS']}/film_queue.py", "next", q, str(out["count"]), "--out-dir", out["out_dir"]]
+              films = json.loads(subprocess.run(cmd + (["--retry"] if out["retry"] else []), check=True,
+                                                capture_output=True, text=True).stdout)
+          tip = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+          with open(e["GITHUB_OUTPUT"], "a") as f:
+              for k, v in out.items():
+                  f.write(f"{k}={v if isinstance(v, str) else json.dumps(v)}\n")
+              f.write(f"films={json.dumps(films, ensure_ascii=False)}\ntip={tip}\n")
+          with open(e["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write(f"Hàng đợi: `{q or '(không có)'}`, lô {len(films)} phim\n\n")
+              for x in films:
+                  r = json.loads(x["request"])
+                  f.write(f"- {x['key']}: {r['topic']} ({r['seconds']} s, {r['style']})"
+                          + (" — dùng lại kịch bản" if x["plan"] else "") + "\n")
+          print(json.dumps(out), len(films), "films")
+          PY
+          [ -n "$(grep -m1 '^queue=.' "$GITHUB_OUTPUT" || true)" ] && python3 -I "$FS/film_queue.py" status \
+            "$(grep -m1 '^queue=' "$GITHUB_OUTPUT" | cut -d= -f2-)" | tee -a "$GITHUB_STEP_SUMMARY" || true
+
+  film:
+    needs: pick
+    if: needs.pick.outputs.films != '[]' && needs.pick.outputs.films != ''
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.pick.outputs.parallel) }}
+      matrix:
+        film: ${{ fromJSON(needs.pick.outputs.films) }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/film-core.yml
+    with:
+      key: ${{ matrix.film.key }}
+      request: ${{ matrix.film.request }}
+      plan_dir: ${{ matrix.film.plan }}
+      plan_ref: ${{ needs.pick.outputs.tip }}
+      per_job: ${{ fromJSON(needs.pick.outputs.per_job) }}
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+  record:
+    needs: [pick, film]
+    if: always() && needs.pick.result == 'success' && needs.pick.outputs.films != '[]' && needs.pick.outputs.films != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      QUEUE: ${{ needs.pick.outputs.queue }}
+      OUT_DIR: ${{ needs.pick.outputs.out_dir }}
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref_name }}", fetch-depth: 0}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "*-result", path: results}
+      - name: Record the results in the queue and push them
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for d in results/*/; do [ -f "$d/result.json" ] && python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(f\"- {r['key']}: **{r['status']}** {r.get('failed_at') or ''} {r.get('title') or ''} | QA {r.get('qa')} | {r.get('total_s')} s | {r.get('artifact') or ''}\")" "$d/result.json"; done | tee -a "$GITHUB_STEP_SUMMARY"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin "$BRANCH" && git reset -q --hard "origin/$BRANCH"
+            python3 -I "$FS/film_queue.py" record "$QUEUE" results "$OUT_DIR"
+            git add "$QUEUE" "$OUT_DIR"
+            if git diff --cached --quiet; then break; fi
+            git commit -q -m "Film batch: record run $GITHUB_RUN_ID"
+            if git push -q origin "HEAD:$BRANCH"; then break; fi
+            sleep $((i * 15))
+          done
+          python3 -I "$FS/film_queue.py" status "$QUEUE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Start the next batch
+        if: needs.pick.outputs.chain == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COUNT: ${{ needs.pick.outputs.count }}
+          PARALLEL: ${{ needs.pick.outputs.parallel }}
+          PER_JOB: ${{ needs.pick.outputs.per_job }}
+          RETRY: ${{ needs.pick.outputs.retry }}
+        run: |
+          set -euo pipefail
+          FLAG=""; [ "$RETRY" = true ] && FLAG=--retry
+          LEFT=$(python3 -I "$FS/film_queue.py" next "$QUEUE" 1 $FLAG --out-dir "$OUT_DIR")
+          if [ "$LEFT" = "[]" ]; then
+            echo "Không còn phim chạy được (hết phim, hết ngân sách hoặc tạm dừng): dừng chuỗi." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/film-batch.yml/dispatches" -f ref="$BRANCH" \
+               -f "inputs[queue]=$QUEUE" -f "inputs[count]=$COUNT" -f "inputs[parallel]=$PARALLEL" \
+               -f "inputs[per_job]=$PER_JOB" -f "inputs[chain]=true" -f "inputs[retry]=$RETRY"; then
+            echo "Đã gọi lô tiếp theo." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Không tự gọi được lô tiếp theo; lịch chạy 6 giờ một lần (khi workflow ở nhánh mặc định) sẽ nối lại."
+          fi

@@ -197,7 +197,7 @@ def main():
     ap.add_argument("--model", default="claude-opus-5-5")
     ap.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--max-tokens", type=int, default=32000)
-    ap.add_argument("--plan", help="skip the API: rebuild the outputs from an existing plan.json (for tests)")
+    ap.add_argument("--plan", help="skip the API: rebuild the outputs from a stored plan.json (retries, tests)")
     a = ap.parse_args()
     try:
         req = json.load(open(a.request))
@@ -211,6 +211,12 @@ def main():
     usage = {"model": a.model, "effort": a.effort}
     if a.plan:
         plan = json.load(open(a.plan))
+        prev = os.path.join(os.path.dirname(os.path.abspath(a.plan)), "usage.json")
+        if os.path.exists(prev):                  # a stored plan: keep what the first call cost, spend nothing now
+            old = json.load(open(prev))
+            usage.update({k: old[k] for k in ("model", "effort", "served_by", "request_id", "stop_reason",
+                                              "input_tokens", "output_tokens", "est_cost_usd", "note") if k in old})
+        usage["plan_reused"] = True
     else:
         msg = call_claude(req, a.model, a.effort, a.max_tokens)
         u = msg.usage

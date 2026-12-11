@@ -1,0 +1,146 @@
+{
+ "title": "Sự tích Hồ Gươm",
+ "summary": "Một buổi sáng bên Hồ Gươm, bé An hỏi bà vì sao hồ có tên như vậy. Bà kể chuyện Đức Long Quân cho nghĩa quân Lam Sơn mượn gươm thần để đánh giặc Minh. Khi đất nước thái bình, Rùa Vàng nổi lên đòi lại gươm, và hồ được gọi là hồ Hoàn Kiếm.",
+ "narrator_voice": "Thanh Bình",
+ "main_character": {
+  "name": "An",
+  "voice": "Trúc Ly",
+  "look": "A 7-year-old Vietnamese girl with a round cheerful face, big dark eyes and rosy cheeks, straight black bob haircut with short bangs, wearing a bright yellow short-sleeved t-shirt and light blue knee-length shorts, white sandals, and a small red hair clip shaped like a turtle on the left side of her hair"
+ },
+ "side_characters": [
+  {
+   "name": "Bà",
+   "voice": "Ngọc Linh",
+   "look": "A kind Vietnamese grandmother around 70 years old, silver hair tied in a neat bun, gentle wrinkled smile, wearing a plain brown ao ba ba blouse and black trousers, holding a woven palm-leaf fan"
+  },
+  {
+   "name": "Rùa Vàng",
+   "voice": "Thiền Tâm Đức",
+   "look": "A giant ancient golden turtle with a shining patterned shell, wise calm eyes, rising from green lake water"
+  }
+ ],
+ "scenes": [
+  {
+   "setting": "Comic-history illustration style, bold ink outlines, warm flat colours. Early autumn morning beside Hoan Kiem Lake in Hanoi, misty green water, a small old tower on a tiny island in the distance, willow branches hanging over the shore. A kind Vietnamese grandmother with silver hair in a bun, brown blouse, holding a palm-leaf fan, sits on a stone bench beside MAINCHAR, who looks up at her with curious bright eyes. Medium shot, soft golden light, no text.",
+   "main_character_in_shot": true,
+   "id": "sc01",
+   "used": true
+  },
+  {
+   "setting": "Comic-history illustration style, bold ink outlines, dramatic colours. 15th century Vietnamese battlefield at dawn, a determined leader in dark armour and red headband raises a glowing sword that shines with blue-white light, behind him rows of peasant soldiers with spears and flags charging forward through green hills and rice fields. Wide dynamic shot, heroic expressions, dust and morning light, no text.",
+   "main_character_in_shot": false,
+   "id": "sc02",
+   "used": true
+  },
+  {
+   "setting": "Comic-history illustration style, bold ink outlines, rich colours. A calm lake on a sunny afternoon in old Vietnam, an ornate red and gold dragon-head royal boat on the water, a Vietnamese king in a yellow royal robe and crown stands on the deck holding a gleaming sword, in front of the boat a giant golden turtle rises from the green water with ripples and sparkling light, courtiers watching in awe. Wide shot, magical atmosphere, no text.",
+   "main_character_in_shot": false,
+   "id": "sc03",
+   "used": true
+  }
+ ],
+ "paragraphs": [
+  {
+   "scene": 0,
+   "move": "in",
+   "sfx": "none",
+   "lines": [
+    {
+     "speaker": "Người dẫn",
+     "text": "Một buổi sáng mùa thu, bé An ngồi cùng bà bên Hồ Gươm."
+    },
+    {
+     "speaker": "An",
+     "text": "Bà ơi, sao hồ này lại tên là Hồ Gươm ạ?"
+    },
+    {
+     "speaker": "Bà",
+     "text": "Ngồi đây, bà kể cho cháu nghe nhé."
+    }
+   ]
+  },
+  {
+   "scene": 1,
+   "move": "right",
+   "sfx": "whoosh",
+   "lines": [
+    {
+     "speaker": "Bà",
+     "text": "Ngày xưa, giặc Minh sang cướp nước ta. Ông Lê Lợi dựng cờ khởi nghĩa ở Lam Sơn. Đức Long Quân cho nghĩa quân mượn một thanh gươm thần. Nhờ gươm thần, nghĩa quân đánh đâu thắng đó, đuổi sạch giặc về nước."
+    }
+   ]
+  },
+  {
+   "scene": 2,
+   "move": "left",
+   "sfx": "bell",
+   "lines": [
+    {
+     "speaker": "Người dẫn",
+     "text": "Hòa bình rồi, vua Lê Lợi ngồi thuyền rồng dạo chơi trên hồ Tả Vọng. Bỗng một con Rùa Vàng lớn nổi lên mặt nước."
+    },
+    {
+     "speaker": "Rùa Vàng",
+     "text": "Việc lớn đã xong, xin bệ hạ hoàn gươm cho Long Quân!"
+    }
+   ]
+  },
+  {
+   "scene": 2,
+   "move": "in",
+   "sfx": "chime",
+   "lines": [
+    {
+     "speaker": "Người dẫn",
+     "text": "Vua hiểu ý, nâng gươm lên. Rùa Vàng đớp lấy thanh gươm rồi lặn xuống đáy hồ, ánh sáng còn le lói dưới làn nước xanh. Từ đó, hồ có tên là hồ Hoàn Kiếm, nghĩa là trả gươm."
+    }
+   ]
+  },
+  {
+   "scene": 0,
+   "move": "out",
+   "sfx": "page",
+   "lines": [
+    {
+     "speaker": "An",
+     "text": "Vậy là hồ giữ gươm thần cho cả nước mình, bà nhỉ!"
+    },
+    {
+     "speaker": "Người dẫn",
+     "text": "Bà mỉm cười, xoa đầu cháu. Các bạn nhớ ghé xem tập sau, cùng bà cháu An nghe thêm chuyện xưa nhé!"
+    }
+   ]
+  }
+ ],
+ "music": {
+  "caption": "Gentle Vietnamese folk-inspired instrumental, plucked zither, soft bamboo flute and light hand drum, warm nostalgic and slightly heroic mood, slow to moderate tempo, no vocals"
+ },
+ "end_card": {
+  "title": "Sự tích Hồ Gươm",
+  "subtitle": "Hẹn gặp lại các bạn ở câu chuyện tiếp theo nhé!"
+ },
+ "youtube": {
+  "title": "Sự tích Hồ Gươm: Vua Lê Lợi trả gươm thần cho Rùa Vàng",
+  "description": "Bên bờ Hồ Gươm, bé An được bà kể cho nghe một truyền thuyết thật đẹp. Đức Long Quân cho nghĩa quân Lam Sơn mượn gươm thần để đánh đuổi giặc Minh. Khi đất nước thái bình, Rùa Vàng nổi lên xin lại gươm, và hồ có tên là hồ Hoàn Kiếm. Cùng xem và chia sẻ câu chuyện này với các bạn nhỏ nhé!",
+  "tags": [
+   "sự tích Hồ Gươm",
+   "hồ Hoàn Kiếm",
+   "Lê Lợi",
+   "Rùa Vàng",
+   "truyền thuyết Việt Nam",
+   "truyện cổ tích",
+   "lịch sử Việt Nam",
+   "truyện thiếu nhi",
+   "Hà Nội"
+  ]
+ },
+ "facts_to_check": [
+  "Theo truyền thuyết, Đức Long Quân cho nghĩa quân Lam Sơn của Lê Lợi mượn gươm thần",
+  "Cuộc khởi nghĩa của Lê Lợi bắt đầu ở Lam Sơn và đánh đuổi giặc Minh",
+  "Sau khi lên ngôi, vua Lê Lợi đi thuyền rồng trên hồ thì Rùa Vàng nổi lên đòi gươm",
+  "Tên cũ của hồ là hồ Tả Vọng (còn gọi là hồ Lục Thủy)",
+  "Hồ được đổi tên thành hồ Hoàn Kiếm, nghĩa là trả gươm",
+  "Lời Rùa Vàng trong phim được diễn đạt theo truyền thuyết, không phải trích dẫn nguyên văn",
+  "Hình ảnh tháp nhỏ trên đảo giữa hồ trong cảnh hiện tại là Tháp Rùa, không xuất hiện trong cảnh thời Lê Lợi"
+ ]
+}

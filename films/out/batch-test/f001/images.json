@@ -1,0 +1,30 @@
+[
+ {
+  "id": "char",
+  "size": "1024x576",
+  "seed": 1001,
+  "ref": false,
+  "prompt": "Character model sheet of one character. Flat 2D comic cartoon style, clean bold ink outlines, cel shading, soft pastel colours. A 7-year-old Vietnamese girl with a round cheerful face, big dark eyes and rosy cheeks, straight black bob haircut with short bangs, wearing a bright yellow short-sleeved t-shirt and light blue knee-length shorts, white sandals, and a small red hair clip shaped like a turtle on the left side of her hair. Three full-body poses side by side: front view, three-quarter view, back view. Plain white background. No text, no letters, no writing, no signs, no watermark."
+ },
+ {
+  "id": "sc01",
+  "size": "768x432",
+  "seed": 2024,
+  "ref": true,
+  "prompt": "Flat 2D comic cartoon style, clean bold ink outlines, cel shading, soft pastel colours. Comic-history illustration style, bold ink outlines, warm flat colours. Early autumn morning beside Hoan Kiem Lake in Hanoi, misty green water, a small old tower on a tiny island in the distance, willow branches hanging over the shore. A kind Vietnamese grandmother with silver hair in a bun, brown blouse, holding a palm-leaf fan, sits on a stone bench beside the same An as in the reference image: A 7-year-old Vietnamese girl with a round cheerful face, big dark eyes and rosy cheeks, straight black bob haircut with short bangs, wearing a bright yellow short-sleeved t-shirt and light blue knee-length shorts, white sandals, and a small red hair clip shaped like a turtle on the left side of her hair, who looks up at her with curious bright eyes. Medium shot, soft golden light, no text. No text, no letters, no writing, no signs, no watermark."
+ },
+ {
+  "id": "sc02",
+  "size": "768x432",
+  "seed": 2024,
+  "ref": false,
+  "prompt": "Flat 2D comic cartoon style, clean bold ink outlines, cel shading, soft pastel colours. Comic-history illustration style, bold ink outlines, dramatic colours. 15th century Vietnamese battlefield at dawn, a determined leader in dark armour and red headband raises a glowing sword that shines with blue-white light, behind him rows of peasant soldiers with spears and flags charging forward through green hills and rice fields. Wide dynamic shot, heroic expressions, dust and morning light, no text. No text, no letters, no writing, no signs, no watermark."
+ },
+ {
+  "id": "sc03",
+  "size": "768x432",
+  "seed": 2024,
+  "ref": false,
+  "prompt": "Flat 2D comic cartoon style, clean bold ink outlines, cel shading, soft pastel colours. Comic-history illustration style, bold ink outlines, rich colours. A calm lake on a sunny afternoon in old Vietnam, an ornate red and gold dragon-head royal boat on the water, a Vietnamese king in a yellow royal robe and crown stands on the deck holding a gleaming sword, in front of the boat a giant golden turtle rises from the green water with ripples and sparkling light, courtiers watching in awe. Wide shot, magical atmosphere, no text. No text, no letters, no writing, no signs, no watermark."
+ }
+]
