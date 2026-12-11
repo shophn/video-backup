@@ -81,6 +81,36 @@ if [ "$(cat "$DEST/blender/$STAMP" 2>/dev/null)" != "$BL_SHA" ]; then
   else failed+=(blender); fi
 fi
 
+# 5. On-demand skills, audited 2026-12-11 (reports/2026-12-11-film-skills-audit-2.md). Kept in ~/.claude/skill-library,
+#    not ~/.claude/skills, so their descriptions are not loaded into every session: film-studio's CATALOG.md says which
+#    one to read for which job. Each is a sparse fetch of the audited commit; the repository's licence goes with it.
+LIBR="$HOME/.claude/skill-library"
+shelve() {   # name source-folder sha licence-file
+  local name=$1 src=$2 want=$3 lic=$4 d="$LIBR/$1"
+  [ -f "$d/$STAMP" ] && [ "$(cat "$d/$STAMP")" = "$want" ] && return 0
+  mkdir -p "$LIBR" && rm -rf "$d.new" && cp -r "$src" "$d.new" && rm -f "$d.new/EVAL.md" \
+    && { [ -f "$d.new/LICENSE" ] || cp "$lic" "$d.new/LICENSE"; } && rm -rf "$d" && mv "$d.new" "$d" && echo "$want" > "$d/$STAMP" \
+    || { rm -rf "$d.new"; return 1; }
+  echo "shelved skill $name"
+}
+fetch_sparse() {   # url sha dir paths...
+  local url=$1 sha=$2 dir="$CACHE/$3"; shift 3
+  [ -d "$dir/.git" ] && [ "$(git -C "$dir" rev-parse HEAD 2>/dev/null)" = "$sha" ] && return 0
+  rm -rf "$dir" && git init -q "$dir" && git -C "$dir" sparse-checkout set --no-cone /LICENSE "$@" \
+    && git -C "$dir" fetch -q --depth 1 --filter=blob:none "$url" "$sha" && git -C "$dir" checkout -q FETCH_HEAD
+}
+while read -r name url sha dir path; do
+  [ "$(cat "$LIBR/$name/$STAMP" 2>/dev/null)" = "$sha" ] && continue
+  if fetch_sparse "$url" "$sha" "$dir" "/$path/"; then shelve "$name" "$CACHE/$dir/$path" "$sha" "$CACHE/$dir/LICENSE" || failed+=("$name")
+  else failed+=("$name"); fi
+done <<'LIST'
+director-agent https://github.com/62656456/ai-film-skills.git 5fda5740853969c3dcb690b5b386dd1acc4c5f02 ai-film-skills skills/director-agent
+earshot https://github.com/Leonxlnx/earshot.git 7a7f7c5c70d4a763a1eca4b3666af7c77e313f97 earshot skills/earshot
+retention-oracle https://github.com/qiyascc/ai-skills.git 828c3760da3185e5d21b177af1df1dc9bf7b8a03 qiyascc-ai-skills skills/retention-oracle
+social-short-production https://github.com/calesthio/generative-media-skills.git 8c85352d5d75d4dcbe58480bd138e37b9742bab1 gms-social-short skills/production/content-formats/social-short-production
+cinematic-shot-direction https://github.com/calesthio/generative-media-skills.git 8c85352d5d75d4dcbe58480bd138e37b9742bab1 gms-shot-direction skills/production/creative-direction/cinematic-shot-direction
+LIST
+
 if [ ${#failed[@]} -gt 0 ]; then
   echo "film skills: could not install ${failed[*]} (network?); the next session start tries again" >&2
   exit 1

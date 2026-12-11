@@ -57,3 +57,7 @@ checkpoint sang đó.
 ## Skill
 
 Danh sách và cách chọn: `SKILLS_REGISTRY.md`. Skill nằm trong `skills/` của repo `shophn/video-backup`; hook SessionStart tự cài chúng mỗi phiên cloud. Sửa skill trong repo, không sửa bản đã cài.
+
+Skill bên thứ ba không bật cùng lúc: hook đặt chúng vào `~/.claude/skill-library/` (không tự nạp). Chỉ đọc `SKILL.md`
+của đúng skill một việc cần, theo `skills/film-studio/CATALOG.md`, để tiết kiệm context và quota. Skill mới phải qua
+kiểm tra giấy phép và mã (báo cáo trong `reports/`), chạy thử thật, rồi mới ghi PASS vào Matrix.

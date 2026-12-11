@@ -19,6 +19,11 @@ description: Director and production manager for Vietnamese YouTube films made o
   continues where it stopped. The Master Matrix and the checkpoint are the truth; memory tools only point to them.
 - No credentials in any file, checkpoint, commit or memory.
 
+## Load only what the job needs
+Other film skills are kept on a shelf (`~/.claude/skill-library/`) and are not loaded by default. `CATALOG.md` lists
+which one to read for which job (script, Shorts hook and retention, camera language, sound effects); open that one
+`SKILL.md` only when the job comes up.
+
 ## Pick the chain (by film kind)
 | Kind | Pictures and motion | Voice | Music | Notes |
 |---|---|---|---|---|
@@ -66,7 +71,8 @@ extra pixels); plan pictures for a 10-minute episode as an overnight queue, or r
 - Effects synced to the picture: write `sfx.json` cues on the film's timeline, in the pauses between sentences
   (`segments.json` gives every sentence's start and end), then `python3 scripts/sfx_track.py sfx.json DURATION sfx.wav`.
   The kit (`scripts/sfx_synth.sh`, made by FFmpeg, no licence question): bell, chime, page, brush, whoosh, pop,
-  thud. Any other WAV you have the rights to can be a cue too.
+  thud. Any other WAV you have the rights to can be a cue too. For foley the kit lacks (doors, steps, crowd laughter,
+  cloth, water, animals) use the shelf skill earshot (`CATALOG.md`): `earshot make "WORDS" -o cue.wav`, 2–7 s each on CPU.
 
 ## Film via Claude API (no Claude Code quota)
 

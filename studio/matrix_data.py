@@ -129,6 +129,44 @@ t("X-02", "2", "Lưu trữ", "Hook tự cài skill (SessionStart)", "shophn/vide
   "PASS", ".claude/hooks/session-start.sh",
   "Chạy lần đầu 1,2 s, lần sau bỏ qua; HOME trống cài đủ skill", "Chỉ tự chạy cho phiên mới sau khi merge vào main")
 
+# Task 7: Blender skills for 3D (2026-12-11, reports/2026-12-11-blender-skills-audit.md)
+t("T7-01", "7", "3D", "studioigor/3d-animator-skill", "https://github.com/studioigor/3d-animator-skill", "16919e1", "MIT", "Có", "INSTALL",
+  "PASS", "~/.claude/skills/3d-animator (hook)", "Claude Code nhận skill; hướng dẫn rig, khẩu hình dùng cho bl_shorts.py", "Diễn xuất, rig, khẩu hình")
+t("T7-02", "7", "3D", "MartinRapcan/blender-claude-skill", "https://github.com/MartinRapcan/blender-claude-skill", "ae55304", "MIT", "Có", "INSTALL",
+  "PASS", "~/.claude/skills/blender (hook)", "Claude Code nhận skill; Blender 5.3 bpy chạy headless", "Blender Python, render headless")
+t("T7-03", "7", "3D", "EL4CTEO/blender-skills", "https://github.com/EL4CTEO/blender-skills", "-", "-", "-", "DOC-ONLY", "-", "-", "-", "Tham khảo")
+t("T7-04", "7", "3D", "DisturbedMediaGroup/claude-animation-skill", "https://github.com/DisturbedMediaGroup/claude-animation-skill", "-", "-", "-",
+  "DOC-ONLY", "-", "-", "-", "action.fcurves hỏng trên Blender 5.x")
+t("T7-05", "7", "3D", "JCaraballo113/agent-skills blender-character", "https://github.com/JCaraballo113/agent-skills", "-", "Không có", "Không",
+  "IDEAS", "-", "-", "-", "Không giấy phép: chỉ lấy ý")
+t("T7-06", "7", "3D", "RobLe3/cc-blender-skill", "https://github.com/RobLe3/cc-blender-skill", "-", "-", "-", "REJECT", "-", "-", "-", "Cần GPU, MCP Hyper3D/Sketchfab")
+t("T7-07", "7", "3D", "mromidev/claude-blender-skills", "https://github.com/mromidev/claude-blender-skills", "-", "-", "-", "REJECT", "-", "-", "-",
+  "OptiX GPU, ElevenLabs, bridge.py mở cổng 9876 không xác thực")
+t("T7-08", "7", "3D", "Griff2325/cartoon-motion", "https://github.com/Griff2325/cartoon-motion", "-", "-", "-", "REJECT", "-", "-", "-", "Không có mã; cần MCP và tạo ảnh")
+
+# Task 8: 8 more film skill repos (2026-12-11, reports/2026-12-11-film-skills-audit-2.md); kept on the shelf ~/.claude/skill-library
+t("T8-01", "8", "Biên kịch", "62656456/ai-film-skills director-agent", "https://github.com/62656456/ai-film-skills", "5fda574", "Apache-2.0", "Có",
+  "INSTALL", "PARTIAL", "~/.claude/skill-library/director-agent (hook)", "Đã đọc; kiểm thật khi viết kịch bản phim kế tiếp",
+  "Không chép fcml-motion-library.json (chưa rõ quyền phân phối); semantic_review.py gửi tới api.typesafe.ai: không dùng")
+t("T8-02", "8", "Âm thanh", "Leonxlnx/earshot (bản cơ bản)", "https://github.com/Leonxlnx/earshot", "7a7f7c5", "MIT; dữ liệu CC0", "Có", "INSTALL",
+  "PASS", "~/.claude/skill-library/earshot + ~/.local/share/film-extras/earshot",
+  "5 tiếng (cửa, bước chân, đám đông cười, đặt vò, xe gỗ) 2–7 s mỗi tiếng, CPU, offline", "Không cài extra llm (Gemini) và listen (1,1 GB)")
+t("T8-03", "8", "QA Shorts", "qiyascc/ai-skills retention-oracle", "https://github.com/qiyascc/ai-skills", "828c376", "MIT", "Có", "INSTALL",
+  "PASS", "~/.claude/skill-library/retention-oracle + film-extras/retention",
+  "4 phim mẫu: TQ 69, XB 54, BP 61, BG 61 /100; 13–17 s mỗi phim", "Không có OCR tiếng Việt; mốc shot 1,2–1,6 s chỉ là cảnh báo")
+t("T8-04", "8", "Shorts", "calesthio/generative-media-skills social-short-production", "https://github.com/calesthio/generative-media-skills",
+  "8c85352", "MIT", "Có", "INSTALL", "PARTIAL", "~/.claude/skill-library/social-short-production (hook)", "Đã đọc; kiểm thật ở phim kế tiếp", "Hook, cấu trúc, vùng UI")
+t("T8-05", "8", "Máy quay", "calesthio/generative-media-skills cinematic-shot-direction", "https://github.com/calesthio/generative-media-skills",
+  "8c85352", "MIT", "Có", "INSTALL", "PARTIAL", "~/.claude/skill-library/cinematic-shot-direction (hook)", "Đã đọc; kiểm thật ở phim kế tiếp", "Ngôn ngữ máy quay")
+t("T8-06", "8", "3D", "arjun988/blender-skills", "https://github.com/arjun988/blender-skills", "7b6c2b1", "MIT", "Có", "DOC-ONLY", "-", "-", "-",
+  "Cần Blender MCP không xác thực; meshy-3d dùng API trả phí")
+t("T8-07", "8", "Điều phối", "MRCalderon3D/everything-ai-filmmaking", "https://github.com/MRCalderon3D/everything-ai-filmmaking", "b1901fb", "MIT", "Có",
+  "DOC-ONLY", "-", "-", "-", "Hook riêng, 8 nhà cung cấp trả phí; chép ý có ghi công")
+t("T8-08", "8", "3D", "Evan1108-Coder/blender-cinematic-modeling-skill", "https://github.com/Evan1108-Coder/blender-cinematic-modeling-skill",
+  "526d4a9", "MIT", "Có", "DOC-ONLY", "-", "-", "-", "Mỏng, trùng skill blender")
+t("T8-09", "8", "Danh mục", "UnderleveledBuilder/awesome-short-drama-skills", "https://github.com/UnderleveledBuilder/awesome-short-drama-skills",
+  "8f2168f", "CC0-1.0", "Có", "REJECT", "-", "-", "-", "Danh sách link, tải dữ liệu từ xa")
+
 SK = [
  dict(skill="film-studio", kind="Điều phối", source="repo skills/film-studio + DirectorSKILL c65ae0d (MIT)",
       engine="-", size="< 1 MB", status="PASS", use="Chọn chuỗi công cụ theo loại phim, phim nhiều tập, checkpoint, QA", hook="Có"),
