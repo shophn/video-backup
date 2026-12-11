@@ -134,6 +134,22 @@ def main():
     qa = {"result": "PASS" if res else "FAIL", "file": os.path.basename(mp4), "id": sc["id"], "no": a.no,
           "duration": round(float(P["format"]["duration"]), 3), "size_mb": round(os.path.getsize(mp4) / 2 ** 20, 2), "crf": 18,
           "checks": [{"name": n, "ok": bool(o), "value": val} for n, o, val in checks]}
+    # —— Drive copy: the Drive connector takes files up to about 7 MB, so a PASS film also gets a 2-pass copy under 6.8 MB
+    #    with the same audio stream (loudness unchanged) and its SSIM against the CRF 18 master ——
+    if res:
+        os.makedirs(os.path.join(a.out, "drive"), exist_ok=True); dcp = os.path.join(a.out, "drive", os.path.basename(mp4))
+        dd = float(P["format"]["duration"]); vb = int((6.8 * 8e6 - abr * dd) / dd * .97); pl = os.path.join(a.out, ".pass")
+        sh("ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-c:v", "libx264", "-preset", "slow", "-b:v", str(vb), "-pass", "1", "-passlogfile", pl,
+           "-an", "-f", "null", "/dev/null")
+        sh("ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-map", "0:v:0", "-map", "0:a:0", "-c:v", "libx264", "-profile:v", "high", "-preset", "slow",
+           "-b:v", str(vb), "-pass", "2", "-passlogfile", pl, "-pix_fmt", "yuv420p", *color, "-r", str(fps), "-fps_mode", "cfr",
+           "-c:a", "copy", "-movflags", "+faststart", dcp)
+        ss = re.findall(r"All:([\d.]+)", subprocess.run(["ffmpeg", "-nostats", "-i", mp4, "-i", dcp, "-lavfi", "[0:v][1:v]ssim", "-f", "null", "-"],
+                                                          capture_output=True, text=True).stderr)
+        qa["drive_copy"] = {"file": "drive/" + os.path.basename(mp4), "bytes": os.path.getsize(dcp), "video_bps": vb,
+                            "ssim_vs_master": float(ss[-1]) if ss else None, "ok": os.path.getsize(dcp) <= 7_000_000}
+        for f in os.listdir(a.out):
+            if f.startswith(".pass"): os.remove(os.path.join(a.out, f))
     json.dump(qa, open(os.path.join(a.out, "qa.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
     # —— documents for the SEO agent and the license log ——
@@ -141,7 +157,9 @@ def main():
     names = {k: c["name"] for k, c in tl["cast"].items()}
     open(os.path.join(a.out, "qa_report.md"), "w", encoding="utf-8").write(
         f"# QA — {base}\n\nKết quả: **{qa['result']}** · {qa['duration']} s · {qa['size_mb']} MB · CRF 18 (lệnh encode)\n\n"
-        + "\n".join(f"- {'PASS' if c['ok'] else 'FAIL'} — {c['name']}: {c['value']}" for c in qa["checks"]) + "\n")
+        + "\n".join(f"- {'PASS' if c['ok'] else 'FAIL'} — {c['name']}: {c['value']}" for c in qa["checks"]) + "\n"
+        + (f"\nBản lưu Drive (`{qa['drive_copy']['file']}`): {qa['drive_copy']['bytes']} byte, H.264 2 lượt {qa['drive_copy']['video_bps'] // 1000} kb/s, "
+           f"cùng luồng âm thanh, SSIM so với bản gốc {qa['drive_copy']['ssim_vs_master']}. Bản gốc CRF 18 gửi qua chat.\n" if qa.get("drive_copy") else ""))
     open(os.path.join(a.out, "script.vi.md"), "w", encoding="utf-8").write(
         f"# {sc['title']}\n\nSeries: {sc['series_name']} · Episode ID: {sc['id']} · Truyện gốc: {sc['tale_title']}\n\n"
         + "\n".join(f"{L['t0']:5.1f}s — **{'Dẫn chuyện' if L['speaker'] == 'narrator' else names.get(L['speaker'], L['speaker'])}**: {L['text']}"
@@ -161,7 +179,7 @@ def main():
         f"- Kịch bản: Claude API ({us['model']}, phục vụ bởi {us['served_by']}), {us['calls']} lần gọi, {us['input_tokens']}+{us['output_tokens']} token ≈ {us['est_cost_usd']} USD.\n"
         f"- Giọng: VieNeu-TTS v3 Turbo (dùng thương mại được). Nhạc: ACE-Step 1.5 qua acestep.cpp (MIT), bản nhạc tạo mới. "
         f"Tiếng động: tổng hợp bằng code. Font: Be Vietnam Pro, Cormorant Garamond (OFL), DejaVu (thumbnail).\n")
-    for f in (".concat.txt", ".video.mp4", ".master.wav"):
+    for f in (".concat.txt", ".video.mp4", ".master.wav", ".master.m4a"):
         try: os.remove(os.path.join(a.out, f))
         except OSError: pass
     print(f"finish_shorts: {base} · QA {qa['result']}")
