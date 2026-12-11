@@ -44,7 +44,7 @@ def main():
     wb = Workbook(); ws = wb.active; ws.title = "60 SHORTS"
     cols = [("Số phim", "no", 8), ("Episode ID", "id", 11), ("Series", "series", 18), ("Tên truyện (nguồn)", "title", 32),
             ("Phim mẫu", "pilot", 9), ("Trạng thái", "status", 14), ("Tên file MP4", "file", 44), ("Thời lượng (s)", "duration", 12),
-            ("QA", "qa", 8), ("Link MP4 (Drive)", "mp4_url", 40), ("Thumbnail", "thumb_url", 30), ("Phụ đề SRT", "srt_url", 30),
+            ("QA", "qa", 8), ("Gửi chat", "chat", 16), ("Lưu Drive", "drive", 16), ("Thư mục phim (Drive)", "folder_url", 40), ("Link MP4 (Drive)", "mp4_url", 40), ("Thumbnail", "thumb_url", 30), ("Phụ đề SRT", "srt_url", 30),
             ("Metadata SEO", "meta_url", 30), ("Kịch bản", "script_url", 30), ("Báo cáo QA", "qa_url", 30), ("Nguồn & giấy phép", "source_url_md", 30),
             ("Tiêu đề YouTube đề xuất", "yt_title", 50), ("Khán giả", "aud", 30), ("Nguồn truyện", "source", 50),
             ("Chi phí Claude API (USD)", "cost_usd", 12), ("Ghi chú", "note", 60), ("Cập nhật", "updated", 18)]
@@ -67,7 +67,7 @@ def main():
     s2.append(["Series", "Kế hoạch", "Có nguồn, trong hàng đợi", "QA PASS và đã lên Drive", "HOLD"])
     for code, name in SERIES.items():
         rs = [x for x in rows if x["series"] == name]
-        s2.append([name, 10, sum(1 for x in rs if x["status"] != "HOLD"), sum(1 for x in rs if x["status"] == "QA PASS"), sum(1 for x in rs if x["status"] == "HOLD")])
+        s2.append([name, 10, sum(1 for x in rs if x["status"] != "HOLD"), sum(1 for x in rs if x["status"] == "QA PASS" and x.get("mp4_url")), sum(1 for x in rs if x["status"] == "HOLD")])
     s2.append(["Tổng", "=SUM(B2:B7)", "=SUM(C2:C7)", "=SUM(D2:D7)", "=SUM(E2:E7)"])
     for row in s2.iter_rows():
         for cell in row: cell.font = Font(name="Arial", bold=cell.row in (1, 8))
@@ -81,14 +81,17 @@ def main():
     md = [f"# README_SEO_HANDOFF — 60 SHORTS truyện cười dân gian Việt Nam\n",
           f"Cập nhật: {now}. Thư mục này do pipeline Shorts 3D tạo. Agent SEO đọc file này và MASTER_MATRIX_60_SHORTS.xlsx là đủ để đăng phim.\n",
           "## Nội dung\n",
-          "- Phim hoạt hình 3D dọc (YouTube Shorts) 9:16, 1080×1920, 30 fps, 40–55 giây, tiếng Việt, phụ đề tiếng Việt (file .srt riêng, không đốt chữ thoại cứng ngoài phụ đề trong hình).",
+          "- Phim hoạt hình 3D dọc (YouTube Shorts) 9:16, 1080×1920, 30 fps, 40–55 giây, tiếng Việt. Phụ đề tiếng Việt đã hiện sẵn trong hình; file .srt đi kèm "
+          "để YouTube có phụ đề tìm kiếm được (bật hiển thị mặc định sẽ thành hai lớp chữ, nên để người xem tự bật).",
           "- Chuyển thể truyện cười dân gian (Trạng Quỳnh, Xiển Bột, Bác Ba Phi, Ba Giai – Tú Xuất; Thủ Thiệm và Trạng Lợn đang HOLD vì thiếu toàn văn có nguồn).",
           f"- Khán giả: {AUD}. Khi đăng chọn 'Không, nội dung này không dành cho trẻ em'.",
           "- Nhãn AI: hoạt hình dựng bằng code 3D, giọng đọc TTS, kịch bản viết bằng Claude. Bật 'Nội dung đã chỉnh sửa hoặc tổng hợp' nếu YouTube yêu cầu.\n",
           "## Cấu trúc thư mục\n",
           "- `01 - TRANG QUYNH`, `02 - XIEN BOT`, `03 - BAC BA PHI`, `04 - BA GIAI TU XUAT`, `05 - THU THIEM`, `06 - TRANG LON`.",
-          "- Mỗi phim: `Phim_NNN_<EpisodeID>_<Ten-Phim>.mp4`, `..._thumbnail.jpg` (1280×720), `..._captions.vi.srt`, `..._metadata.md` (tiêu đề, mô tả, hashtag, từ khóa, playlist), "
-          "`..._script.vi.md`, `..._qa_report.md`, `..._source_license.md`.\n",
+          "- Mỗi phim một thư mục con `Phim_NNN_<EpisodeID>_<Ten-Phim>` trong thư mục series, gồm: `Phim_NNN_<EpisodeID>_<Ten-Phim>.mp4`, `thumbnail.jpg` (1280×720), "
+          "`poster_9x16.jpg`, `captions.vi.srt`, `metadata.md` (tiêu đề, mô tả, hashtag, từ khóa, playlist), `script.vi.md`, `qa_report.md`, `source_license.md`.",
+          "- MP4 trên Drive là bản nén 2 lượt dưới 7 MB (giới hạn tải lên của connector Drive), cùng luồng âm thanh với bản gốc; SSIM so với bản gốc ghi trong "
+          "`qa_report.md`. Bản gốc CRF 18 (18–27 MB) đã gửi qua chat cho chủ kênh; nếu cần chất lượng cao nhất khi đăng, hỏi chủ kênh bản gốc.\n",
           "## Quy trình đăng đề xuất cho Agent SEO\n",
           "1. Mở MASTER_MATRIX_60_SHORTS.xlsx, lọc Trạng thái = QA PASS, đăng theo Số phim tăng dần.",
           "2. Đọc `..._metadata.md`: nghiên cứu từ khóa thêm nếu cần, giữ #Shorts và tên series trong tiêu đề.",
