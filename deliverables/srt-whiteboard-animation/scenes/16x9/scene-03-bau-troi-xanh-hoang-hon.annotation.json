@@ -1,0 +1,77 @@
+{
+ "sceneId": "scene-03",
+ "canvas": {
+  "width": 1920,
+  "height": 1080
+ },
+ "storyBasis": "Vì thế, dù nhìn về phía nào, mắt chúng ta cũng nhận được ánh sáng xanh, và bầu trời hiện lên một màu xanh trong. Còn lúc hoàng hôn, ánh sáng phải đi qua lớp không khí dày hơn, màu xanh bị tán xạ hết, chỉ còn lại sắc cam đỏ rực rỡ.",
+ "sceneDurationMs": 13128,
+ "sceneStartS": 25.781,
+ "sceneEndS": 38.909,
+ "elements": [
+  {
+   "id": "e1",
+   "label": "Mắt nhìn bầu trời xanh",
+   "sequence": 1,
+   "narrativeRole": "Mọi hướng đều nhận ánh sáng xanh",
+   "subtitle": "Vì thế, dù nhìn về phía nào, mắt chúng ta cũng nhận được ánh sáng xanh, và bầu trời hiện lên một màu xanh trong.",
+   "type": "element",
+   "region": {
+    "x": 106,
+    "y": 276,
+    "width": 728,
+    "height": 508
+   },
+   "reveal": {
+    "direction": "left_to_right",
+    "startMs": 350,
+    "durationMs": 5838,
+    "maskPaddingPx": 16,
+    "protectedRegions": []
+   },
+   "handPath": {
+    "start": [
+     106,
+     530
+    ],
+    "end": [
+     834,
+     530
+    ],
+    "easing": "easeInOut"
+   }
+  },
+  {
+   "id": "e2",
+   "label": "Hoàng hôn",
+   "sequence": 2,
+   "narrativeRole": "Lớp khí dày, còn lại cam đỏ",
+   "subtitle": "Còn lúc hoàng hôn, ánh sáng phải đi qua lớp không khí dày hơn, màu xanh bị tán xạ hết, chỉ còn lại sắc cam đỏ rực rỡ.",
+   "type": "element",
+   "region": {
+    "x": 1036,
+    "y": 356,
+    "width": 748,
+    "height": 428
+   },
+   "reveal": {
+    "direction": "left_to_right",
+    "startMs": 6338,
+    "durationMs": 5838,
+    "maskPaddingPx": 16,
+    "protectedRegions": []
+   },
+   "handPath": {
+    "start": [
+     1036,
+     570
+    ],
+    "end": [
+     1784,
+     570
+    ],
+    "easing": "easeInOut"
+   }
+  }
+ ]
+}

@@ -1,0 +1,205 @@
+{
+ "sceneId": "scene-01",
+ "canvas": {
+  "width": 1080,
+  "height": 1920
+ },
+ "storyBasis": "Tại sao bầu trời có màu xanh? Hãy bắt đầu từ Mặt Trời. Ánh sáng Mặt Trời trông có vẻ trắng, nhưng thực ra là hỗn hợp của bảy sắc cầu vồng, từ đỏ đến tím. Mỗi màu là một làn sóng với độ dài khác nhau.",
+ "sceneDurationMs": 11403,
+ "sceneStartS": 0.0,
+ "sceneEndS": 11.403,
+ "elements": [
+  {
+   "id": "e1",
+   "label": "Người nhìn lên bầu trời",
+   "sequence": 1,
+   "narrativeRole": "Câu hỏi mở đầu",
+   "subtitle": "Tại sao bầu trời có màu xanh?",
+   "type": "element",
+   "region": {
+    "x": 96,
+    "y": 1166,
+    "width": 165,
+    "height": 300
+   },
+   "reveal": {
+    "direction": "left_to_right",
+    "startMs": 200,
+    "durationMs": 1617,
+    "maskPaddingPx": 16,
+    "protectedRegions": []
+   },
+   "handPath": {
+    "start": [
+     96,
+     1316
+    ],
+    "end": [
+     261,
+     1316
+    ],
+    "easing": "easeInOut"
+   }
+  },
+  {
+   "id": "e2",
+   "label": "Đám mây",
+   "sequence": 2,
+   "narrativeRole": "Bối cảnh bầu trời",
+   "subtitle": "Hãy bắt đầu từ Mặt Trời. Ánh sáng Mặt Trời trông có vẻ trắng, nhưng thực ra là hỗn hợp của bảy sắc cầu vồng, từ đỏ đến tím.",
+   "type": "element",
+   "region": {
+    "x": 576,
+    "y": 1306,
+    "width": 268,
+    "height": 158
+   },
+   "reveal": {
+    "direction": "left_to_right",
+    "startMs": 1967,
+    "durationMs": 1617,
+    "maskPaddingPx": 16,
+    "protectedRegions": []
+   },
+   "handPath": {
+    "start": [
+     576,
+     1385
+    ],
+    "end": [
+     844,
+     1385
+    ],
+    "easing": "easeInOut"
+   }
+  },
+  {
+   "id": "e3",
+   "label": "Mặt Trời",
+   "sequence": 3,
+   "narrativeRole": "Nguồn ánh sáng",
+   "subtitle": "Ánh sáng Mặt Trời trông có vẻ trắng, nhưng thực ra là hỗn hợp của bảy sắc cầu vồng, từ đỏ đến tím.",
+   "type": "element",
+   "region": {
+    "x": 66,
+    "y": 96,
+    "width": 338,
+    "height": 338
+   },
+   "reveal": {
+    "direction": "left_to_right",
+    "startMs": 3734,
+    "durationMs": 1617,
+    "maskPaddingPx": 16,
+    "protectedRegions": []
+   },
+   "handPath": {
+    "start": [
+     66,
+     265
+    ],
+    "end": [
+     404,
+     265
+    ],
+    "easing": "easeInOut"
+   }
+  },
+  {
+   "id": "e4",
+   "label": "Chùm sáng trắng",
+   "sequence": 4,
+   "narrativeRole": "Ánh sáng trông có vẻ trắng",
+   "subtitle": "Ánh sáng Mặt Trời trông có vẻ trắng, nhưng thực ra là hỗn hợp của bảy sắc cầu vồng, từ đỏ đến tím.",
+   "type": "element",
+   "region": {
+    "x": 476,
+    "y": 256,
+    "width": 468,
+    "height": 138
+   },
+   "reveal": {
+    "direction": "left_to_right",
+    "startMs": 5501,
+    "durationMs": 1617,
+    "maskPaddingPx": 16,
+    "protectedRegions": []
+   },
+   "handPath": {
+    "start": [
+     476,
+     325
+    ],
+    "end": [
+     944,
+     325
+    ],
+    "easing": "easeInOut"
+   }
+  },
+  {
+   "id": "e5",
+   "label": "Lăng kính tách màu",
+   "sequence": 5,
+   "narrativeRole": "Hỗn hợp bảy sắc cầu vồng",
+   "subtitle": "Ánh sáng Mặt Trời trông có vẻ trắng, nhưng thực ra là hỗn hợp của bảy sắc cầu vồng, từ đỏ đến tím. Mỗi màu là một làn sóng với độ dài khác nhau.",
+   "type": "element",
+   "region": {
+    "x": 126,
+    "y": 496,
+    "width": 528,
+    "height": 348
+   },
+   "reveal": {
+    "direction": "left_to_right",
+    "startMs": 7268,
+    "durationMs": 1617,
+    "maskPaddingPx": 16,
+    "protectedRegions": []
+   },
+   "handPath": {
+    "start": [
+     126,
+     670
+    ],
+    "end": [
+     654,
+     670
+    ],
+    "easing": "easeInOut"
+   }
+  },
+  {
+   "id": "e6",
+   "label": "Sóng dài đỏ, sóng ngắn xanh",
+   "sequence": 6,
+   "narrativeRole": "Mỗi màu một bước sóng",
+   "subtitle": "Mỗi màu là một làn sóng với độ dài khác nhau.",
+   "type": "element",
+   "region": {
+    "x": 236,
+    "y": 906,
+    "width": 608,
+    "height": 308
+   },
+   "reveal": {
+    "direction": "left_to_right",
+    "startMs": 9035,
+    "durationMs": 1617,
+    "maskPaddingPx": 16,
+    "protectedRegions": []
+   },
+   "handPath": {
+    "start": [
+     236,
+     1060
+    ],
+    "end": [
+     844,
+     1060
+    ],
+    "easing": "easeInOut"
+   }
+  }
+ ]
+}

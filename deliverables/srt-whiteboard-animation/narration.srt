@@ -1,0 +1,62 @@
+1
+00:00:00,000 --> 00:00:01,478
+Tại sao bầu trời có màu xanh?
+
+2
+00:00:01,858 --> 00:00:03,094
+Hãy bắt đầu từ Mặt Trời.
+
+3
+00:00:03,414 --> 00:00:05,984
+Ánh sáng Mặt Trời trông có
+vẻ trắng, nhưng thực ra
+
+4
+00:00:05,984 --> 00:00:08,399
+là hỗn hợp của bảy sắc
+cầu vồng, từ đỏ đến tím.
+
+5
+00:00:08,719 --> 00:00:11,053
+Mỗi màu là một làn sóng
+với độ dài khác nhau.
+
+6
+00:00:11,753 --> 00:00:15,567
+Khi đi vào bầu khí quyển, ánh sáng
+va vào vô số phân tử khí nhỏ li ti.
+
+7
+00:00:15,887 --> 00:00:19,843
+Ánh sáng xanh có bước sóng ngắn nên bị
+các phân tử này hắt đi khắp mọi hướng.
+
+8
+00:00:20,163 --> 00:00:22,129
+Hiện tượng này gọi là tán xạ Rayleigh.
+
+9
+00:00:22,449 --> 00:00:25,431
+Ánh sáng đỏ có bước sóng dài
+hơn nên gần như đi thẳng.
+
+10
+00:00:26,131 --> 00:00:29,016
+Vì thế, dù nhìn về phía nào,
+mắt chúng ta cũng nhận được
+
+11
+00:00:29,016 --> 00:00:31,850
+ánh sáng xanh, và bầu trời
+hiện lên một màu xanh trong.
+
+12
+00:00:32,170 --> 00:00:35,334
+Còn lúc hoàng hôn, ánh sáng
+phải đi qua lớp không khí dày
+
+13
+00:00:35,334 --> 00:00:38,609
+hơn, màu xanh bị tán xạ hết,
+chỉ còn lại sắc cam đỏ rực rỡ.
+

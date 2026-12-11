@@ -1,0 +1,141 @@
+{
+ "sceneId": "scene-02",
+ "canvas": {
+  "width": 1920,
+  "height": 1080
+ },
+ "storyBasis": "Khi đi vào bầu khí quyển, ánh sáng va vào vô số phân tử khí nhỏ li ti. Ánh sáng xanh có bước sóng ngắn nên bị các phân tử này hắt đi khắp mọi hướng. Hiện tượng này gọi là tán xạ Rayleigh. Ánh sáng đỏ có bước sóng dài hơn nên gần như đi thẳng.",
+ "sceneDurationMs": 14378,
+ "sceneStartS": 11.403,
+ "sceneEndS": 25.781,
+ "elements": [
+  {
+   "id": "e1",
+   "label": "Bầu khí quyển",
+   "sequence": 1,
+   "narrativeRole": "Ánh sáng đi vào khí quyển",
+   "subtitle": "Khi đi vào bầu khí quyển, ánh sáng va vào vô số phân tử khí nhỏ li ti.",
+   "type": "element",
+   "region": {
+    "x": 526,
+    "y": 676,
+    "width": 868,
+    "height": 368
+   },
+   "reveal": {
+    "direction": "left_to_right",
+    "startMs": 349,
+    "durationMs": 3157,
+    "maskPaddingPx": 16,
+    "protectedRegions": []
+   },
+   "handPath": {
+    "start": [
+     526,
+     860
+    ],
+    "end": [
+     1394,
+     860
+    ],
+    "easing": "easeInOut"
+   }
+  },
+  {
+   "id": "e2",
+   "label": "Phân tử khí",
+   "sequence": 2,
+   "narrativeRole": "Vô số phân tử nhỏ li ti",
+   "subtitle": "Khi đi vào bầu khí quyển, ánh sáng va vào vô số phân tử khí nhỏ li ti. Ánh sáng xanh có bước sóng ngắn nên bị các phân tử này hắt đi khắp mọi hướng.",
+   "type": "element",
+   "region": {
+    "x": 656,
+    "y": 356,
+    "width": 608,
+    "height": 268
+   },
+   "reveal": {
+    "direction": "left_to_right",
+    "startMs": 3656,
+    "durationMs": 3157,
+    "maskPaddingPx": 16,
+    "protectedRegions": []
+   },
+   "handPath": {
+    "start": [
+     656,
+     490
+    ],
+    "end": [
+     1264,
+     490
+    ],
+    "easing": "easeInOut"
+   }
+  },
+  {
+   "id": "e3",
+   "label": "Ánh sáng xanh tán xạ",
+   "sequence": 3,
+   "narrativeRole": "Bị hắt đi khắp mọi hướng",
+   "subtitle": "Ánh sáng xanh có bước sóng ngắn nên bị các phân tử này hắt đi khắp mọi hướng. Hiện tượng này gọi là tán xạ Rayleigh.",
+   "type": "element",
+   "region": {
+    "x": 106,
+    "y": 136,
+    "width": 448,
+    "height": 448
+   },
+   "reveal": {
+    "direction": "left_to_right",
+    "startMs": 6963,
+    "durationMs": 3157,
+    "maskPaddingPx": 16,
+    "protectedRegions": []
+   },
+   "handPath": {
+    "start": [
+     106,
+     360
+    ],
+    "end": [
+     554,
+     360
+    ],
+    "easing": "easeInOut"
+   }
+  },
+  {
+   "id": "e4",
+   "label": "Ánh sáng đỏ đi thẳng",
+   "sequence": 4,
+   "narrativeRole": "Bước sóng dài gần như đi thẳng",
+   "subtitle": "Hiện tượng này gọi là tán xạ Rayleigh. Ánh sáng đỏ có bước sóng dài hơn nên gần như đi thẳng.",
+   "type": "element",
+   "region": {
+    "x": 1216,
+    "y": 206,
+    "width": 608,
+    "height": 138
+   },
+   "reveal": {
+    "direction": "left_to_right",
+    "startMs": 10270,
+    "durationMs": 3157,
+    "maskPaddingPx": 16,
+    "protectedRegions": []
+   },
+   "handPath": {
+    "start": [
+     1216,
+     275
+    ],
+    "end": [
+     1824,
+     275
+    ],
+    "easing": "easeInOut"
+   }
+  }
+ ]
+}
