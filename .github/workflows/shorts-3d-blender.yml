@@ -13,6 +13,8 @@ on:
       machines: {description: "Số máy render", required: false, default: "18"}
       size: {description: "Khung render (rộng x cao), sau đó phóng lên 1080x1920", required: false, default: "720x1280"}
       spp: {description: "Mẫu Cycles mỗi điểm ảnh (khử nhiễu OIDN)", required: false, default: "16"}
+  push:                       # only so GitHub registers the workflow on this branch; the jobs run on dispatch alone
+    paths: [".github/workflows/shorts-3d-blender.yml"]
 
 permissions:
   contents: read
@@ -26,6 +28,7 @@ env:
 
 jobs:
   stack:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     outputs:
