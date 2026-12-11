@@ -1,0 +1,108 @@
+# Thử nghiệm nâng cấp Shorts 3D: dựng hình bằng Blender Cycles CPU (MPFB2 + Poly Haven + Rhubarb), không gọi API nào.
+# Chỉ render hình: kịch bản, giọng, khẩu hình và lớp chữ chuẩn bị trước (prep_shorts.py, rhubarb_visemes.py, ass_overlay.py),
+# âm thanh và lớp chữ ghép sau. Không đổi workflow shorts-3d.yml đang chạy.
+#   gh api -X POST repos/<owner>/<repo>/actions/workflows/shorts-3d-blender.yml/dispatches -f ref=<branch> \
+#     -f "inputs[film_b64]=$(tar -C FILM -czf - timeline.json segments.json visemes.json | base64 -w0)" -f "inputs[tag]=xb001-ab"
+name: Shorts 3D Blender (thử nghiệm)
+
+on:
+  workflow_dispatch:
+    inputs:
+      film_b64: {description: "tar.gz (base64) gồm timeline.json, segments.json, visemes.json", required: true}
+      tag: {description: "Tên lần chạy", required: true, default: "ab"}
+      machines: {description: "Số máy render", required: false, default: "18"}
+      size: {description: "Khung render (rộng x cao), sau đó phóng lên 1080x1920", required: false, default: "720x1280"}
+      spp: {description: "Mẫu Cycles mỗi điểm ảnh (khử nhiễu OIDN)", required: false, default: "16"}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shorts-3d-blender-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  SH: skills/film-studio/cine3d/shorts/blender
+
+jobs:
+  stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      groups: ${{ steps.groups.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Film from the dispatch input
+        env: {FILM_B64: "${{ inputs.film_b64 }}"}
+        run: |
+          mkdir -p film && printf '%s' "$FILM_B64" | base64 -d | tar -xzf - -C film
+          ls -la film
+      - id: groups
+        name: Spread the segments over the render machines
+        env: {MACHINES: "${{ inputs.machines }}"}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          seg = json.load(open("film/segments.json")); m = int(os.environ["MACHINES"]); g = [[] for _ in range(m)]; load = [0] * m
+          for s in sorted(seg, key=lambda s: -s["frames"]):
+              i = load.index(min(load)); g[i].append(s["id"]); load[i] += s["frames"] + 4
+          print("groups=" + json.dumps([{"g": f"r{k + 1}", "ids": " ".join(x)} for k, x in enumerate(g) if x]))
+          PY
+          cat "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: |
+            ~/.cache/shorts-blender
+            ~/.cache/polyhaven
+            ~/.config/blender
+          key: bl-5.3.1-mpfb-3dd4b20-mh1-${{ hashFiles('skills/film-studio/cine3d/shorts/blender/setup_blender.sh') }}
+      - name: Blender, MPFB2, MakeHuman assets (once, then cached)
+        run: |
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg time >/dev/null
+          PYBL=$(PY313=$(command -v python3.13 || command -v python3) bash "$SH/setup_blender.sh")
+          echo "PYBL=$PYBL" >> "$GITHUB_ENV"
+      - name: Build the scene once and render a tiny still (fills the Poly Haven cache, checks the stack)
+        run: |
+          /usr/bin/time -v "$PYBL" "$SH/bl_shorts.py" film out --stills 1.0 --w 144 --h 256 --spp 2 2> time.txt | grep -vE "^Fra:" | tail -20
+          grep -E "Maximum resident|Elapsed" time.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: "bl-${{ inputs.tag }}-film", path: film/, retention-days: 2, overwrite: true}
+
+  render:
+    needs: stack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.stack.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/shorts-blender
+            ~/.cache/polyhaven
+            ~/.config/blender
+          key: bl-5.3.1-mpfb-3dd4b20-mh1-${{ hashFiles('skills/film-studio/cine3d/shorts/blender/setup_blender.sh') }}
+      - name: Stack
+        run: |
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg time >/dev/null
+          grep -m1 'model name' /proc/cpuinfo; nproc
+          PYBL=$(PY313=$(command -v python3.13 || command -v python3) bash "$SH/setup_blender.sh")
+          echo "PYBL=$PYBL" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with: {name: "bl-${{ inputs.tag }}-film", path: film}
+      - name: Render ${{ matrix.g }} (${{ matrix.ids }})
+        env: {IDS: "${{ matrix.ids }}", SIZE: "${{ inputs.size }}", SPP: "${{ inputs.spp }}"}
+        run: |
+          /usr/bin/time -v "$PYBL" "$SH/bl_shorts.py" film out --ids "$IDS" --w "${SIZE%x*}" --h "${SIZE#*x}" --spp "$SPP" 2> time.txt | grep -vE "^Fra:"
+          grep -E "Maximum resident|Elapsed|Percent of CPU" time.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p seg && mv out/*.mp4 seg/ && cp time.txt "seg/time-${{ matrix.g }}.txt"
+      - uses: actions/upload-artifact@v4
+        with: {name: "bl-${{ inputs.tag }}-${{ matrix.g }}", path: seg/, retention-days: 3, overwrite: true}
