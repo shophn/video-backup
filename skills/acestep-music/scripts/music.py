@@ -31,9 +31,22 @@ def check(quiet=False):
     return 0
 
 
+def physical_cores():
+    """Cores this process may use, one thread per physical core (acestep.cpp's own guess halves them)."""
+    n = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 2)
+    try:
+        out = subprocess.run(["lscpu"], capture_output=True, text=True).stdout
+        tpc = int([l.split(":")[1] for l in out.splitlines() if l.startswith("Thread(s) per core")][0])
+    except Exception:
+        tpc = 2
+    return max(1, n // max(1, tpc))
+
+
 def run(cmd, log):
+    env = dict(os.environ)
+    env.setdefault("ACESTEP_THREADS", str(physical_cores()))
     with open(log, "a") as f:
-        return subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT).returncode
+        return subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, env=env).returncode
 
 
 def measure(path):

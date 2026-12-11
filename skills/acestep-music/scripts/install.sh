@@ -14,12 +14,22 @@ declare -A SHA=(
 for c in git cmake curl sha256sum ffmpeg; do command -v $c >/dev/null || { echo "missing: $c"; exit 4; }; done
 
 # 1. build ace-lm and ace-synth only (ace-server is never built: its script listens on 0.0.0.0)
-if [ -x "$SRC/build/ace-synth" ] && [ -x "$SRC/build/ace-lm" ] && git -C "$SRC" rev-parse HEAD 2>/dev/null | grep -q "^$COMMIT"; then
-  echo "✓ acestep.cpp $COMMIT already built"
+# One-line local patch (the only change to upstream): upstream runs on logical cores / 2, which assumes
+# hyper-threading; on a cloud CPU with one thread per core that leaves half the cores idle. With the patch,
+# ACESTEP_THREADS sets the count (music.py sets it to the number of physical cores); unset = upstream behaviour.
+H="$SRC/src/backend.h"
+patched() { grep -q ACESTEP_THREADS "$H" 2>/dev/null; }
+if [ -x "$SRC/build/ace-synth" ] && [ -x "$SRC/build/ace-lm" ] && patched && git -C "$SRC" rev-parse HEAD 2>/dev/null | grep -q "^$COMMIT"; then
+  echo "✓ acestep.cpp $COMMIT already built (thread patch in)"
 else
   mkdir -p "$ROOT"
   [ -d "$SRC/.git" ] || git clone https://github.com/ServeurpersoCom/acestep.cpp.git "$SRC"
+  git -C "$SRC" checkout -q -- src/backend.h 2>/dev/null || true
   git -C "$SRC" fetch -q origin && git -C "$SRC" checkout -q "$COMMIT" && git -C "$SRC" submodule update -q --init --recursive
+  L='    int n = (int) std::thread::hardware_concurrency() / 2;'
+  grep -qF "$L" "$H" || { echo "✗ thread patch: upstream line not found in $H"; exit 4; }
+  sed -i "s|^$L\$|    if (const char * e = getenv(\"ACESTEP_THREADS\")) { int t = atoi(e); if (t > 0) return t; }  // acestep-music\n$L|" "$H"
+  patched || { echo "✗ thread patch did not apply"; exit 4; }
   cmake -S "$SRC" -B "$SRC/build" -DCMAKE_BUILD_TYPE=Release
   cmake --build "$SRC/build" --config Release -j "$(nproc)" --target ace-lm ace-synth
   echo "✓ built $SRC/build/ace-lm and ace-synth"
