@@ -118,6 +118,9 @@ for (const [key, c] of Object.entries(TL.cast)) {
   const female = c.role === 'coDiem' || c.colors?.female;
   const a = makeAdult(S, { role: c.role, name: key, colors: c.colors || {} });
   a.root.position.set(C0.x + c.p[0], 0, C0.z + c.p[2]); a.root.rotation.y = c.yaw; scene.add(a.root);
+  a.root.traverse(o => {                                        // open cones (conical hats) show their inside from a low camera
+    if (o.isMesh && !o.material.isShaderMaterial && o.geometry?.parameters?.openEnded) { o.material = o.material.clone(); o.material.side = THREE.DoubleSide; }
+  });
   if (c.hero || c.pretty) {                                     // the leads look their best: bigger, softer eyes; fine brows; a touch of colour
     for (const ir of a.F.eyes) ir.parent.scale.setScalar(female ? 1.2 : 1.1);
     if (female) {
