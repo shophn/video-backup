@@ -1,0 +1,203 @@
+# Phim 3D Trạng Quỳnh ngắn: Claude API viết kịch bản → giọng VieNeu → render 3D (kit cine3d/opus3d + Lemo-Opuscar,
+# SwiftShader trên CPU) chia nhiều máy → nhạc ACE-Step, tiếng động tổng hợp, ducking → master −14 LUFS → QA.
+# Kích hoạt: chạy tay (Actions) hoặc push một file films/3d/requests/*.json: {"brief": "...", "seconds": 15, "style": "stylized"}.
+# Kịch bản, giọng và phim chỉ nằm trong artifact (giữ 3 ngày), không commit vào repo công khai.
+name: Film 3D (Trạng Quỳnh)
+
+on:
+  workflow_dispatch:
+    inputs:
+      brief: {description: "Ghi chú thêm cho kịch bản (để trống được)", default: "", type: string}
+      seconds: {description: "Độ dài (giây)", default: "15", type: string}
+      style: {description: "Preset 3D: stylized, cel, clay, lowpoly, photoreal", default: "stylized", type: string}
+      model: {description: "Model viết kịch bản", default: "claude-opus-5-5", type: string}
+  push:
+    paths: ["films/3d/requests/*.json"]
+
+concurrency: {group: film-3d, cancel-in-progress: false}
+permissions: {contents: read}
+
+env:
+  FS: skills/film-studio/cine3d
+  KIT_REPO: https://github.com/thuexemayhanoi/video-youtube
+  KIT_SHA: bfde1b048ee81c57ff95ad6377adb84b4f2aa3a0      # nhánh cine3d-opus3d, v2.1
+  LEMO_REPO: https://github.com/lemomo-ai/lemo-opuscar.git
+  LEMO_SHA: 439b98af08b04400f8fd8a8dd19cd773c0c96532
+
+jobs:
+  script:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      groups: ${{ steps.groups.outputs.groups }}
+      style: ${{ steps.req.outputs.style }}
+      seconds: ${{ steps.req.outputs.seconds }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - id: req
+        name: Read the request
+        env:
+          IN_BRIEF: ${{ inputs.brief }}
+          IN_SECONDS: ${{ inputs.seconds }}
+          IN_STYLE: ${{ inputs.style }}
+          IN_MODEL: ${{ inputs.model }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, json, os, subprocess
+          r = {"brief": os.environ.get("IN_BRIEF", ""), "seconds": os.environ.get("IN_SECONDS") or "15",
+               "style": os.environ.get("IN_STYLE") or "stylized", "model": os.environ.get("IN_MODEL") or "claude-opus-5-5"}
+          if os.environ["EVENT"] == "push":
+              ch = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD", "--", "films/3d/requests/"], capture_output=True, text=True).stdout.split()
+              ch = [f for f in ch if f.endswith(".json") and os.path.exists(f)] or sorted(glob.glob("films/3d/requests/*.json"))[-1:]
+              r.update({k: v for k, v in json.load(open(ch[0], encoding="utf-8")).items() if k in r})
+          sec = max(8.0, min(40.0, float(r["seconds"])))
+          if r["style"] not in ("stylized", "cel", "clay", "lowpoly", "photoreal"): r["style"] = "stylized"
+          if r["model"] not in ("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"): r["model"] = "claude-opus-5-5"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"seconds={sec}\nstyle={r['style']}\nmodel={r['model']}\n")
+              f.write("brief<<EOF_BRIEF\n" + str(r["brief"]).replace("\n", " ")[:600] + "\nEOF_BRIEF\n")
+          print(json.dumps({**r, "seconds": sec}, ensure_ascii=False))
+          PY
+      - name: Script (Claude API, one call)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BRIEF: ${{ steps.req.outputs.brief }}
+        run: |
+          set -euo pipefail
+          pip install --quiet "anthropic>=0.80"
+          python3 -I "$FS/plan3d.py" plan --brief "$BRIEF" --seconds "${{ steps.req.outputs.seconds }}" --model "${{ steps.req.outputs.model }}"
+          python3 -c "import json; u=json.load(open('plan/usage.json')); print(f\"::notice title=Claude API::{u['input_tokens']}+{u['output_tokens']} token ≈ {u['est_cost_usd']} USD ({u['served_by']})\")"
+      - name: Voices (VieNeu-TTS, one voice per role)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
+          grep -m1 'model name' /proc/cpuinfo; nproc
+          bash ~/.claude/skills/vieneu-tts/scripts/install.sh models
+          PY=$HOME/.local/share/vieneu-tts/venv/bin/python
+          python3 -I "$FS/prep3d.py" lines plan/script.json plan/lines.json
+          $PY -I ~/.claude/skills/vieneu-tts/scripts/vntts.py lines plan/lines.json plan/voice
+          $PY -I "$FS/prep3d.py" timeline plan/script.json plan/voice film --seconds "${{ steps.req.outputs.seconds }}" --style "${{ steps.req.outputs.style }}"
+          cp plan/script.json plan/usage.json film/
+      - id: groups
+        name: Split the shots over three render machines
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          t = json.load(open("film/timeline.json")); shots = sorted(t["shots"], key=lambda s: s["t1"] - s["t0"], reverse=True)
+          g = [[], [], []]; load = [0, 0, 0]
+          for s in shots:
+              i = load.index(min(load)); g[i].append(s["id"]); load[i] += s["t1"] - s["t0"] + .8
+          print("groups=" + json.dumps([{"g": f"r{k + 1}", "ids": " ".join(x)} for k, x in enumerate(g) if x]))
+          PY
+          cat "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: tq3d-film, path: film/, retention-days: 3, overwrite: true}
+
+  music:
+    needs: script
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - id: cpu
+        run: echo "id=$(grep -m1 'model name' /proc/cpuinfo | md5sum | cut -c1-10)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/acestep/src
+          key: acestep-${{ hashFiles('skills/acestep-music/scripts/install.sh') }}-${{ steps.cpu.outputs.id }}
+      - name: Install acestep-music
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p ~/.claude/skills && cp -r skills/. ~/.claude/skills/
+          bash ~/.claude/skills/acestep-music/scripts/install.sh
+      - name: Music bed (folk, playful)
+        run: |
+          set -euo pipefail
+          mkdir -p music
+          D=$(python3 -c "print(float('${{ needs.script.outputs.seconds }}') + 6)")
+          python3 -I ~/.claude/skills/acestep-music/scripts/music.py \
+            "traditional Vietnamese folk instrumental, dan tranh zither, bamboo flute, light wooden percussion, playful, witty, cinematic" \
+            --duration "$D" --out music/bed.wav --seed 42
+      - uses: actions/upload-artifact@v4
+        with: {name: tq3d-music, path: music/, retention-days: 3, overwrite: true}
+
+  render:
+    needs: script
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.script.outputs.groups) }}
+    name: render (${{ matrix.group.g }}, ${{ matrix.group.ids }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Kit, Lemo-Opuscar, browser and fonts (pinned commits)
+        run: |
+          set -euo pipefail
+          grep -m1 'model name' /proc/cpuinfo; nproc
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
+          git init -q kit && git -C kit fetch -q --depth 1 "$KIT_REPO" "$KIT_SHA" && git -C kit checkout -q FETCH_HEAD
+          git init -q lemo && git -C lemo fetch -q --depth 1 "$LEMO_REPO" "$LEMO_SHA" && git -C lemo checkout -q FETCH_HEAD
+          ( cd lemo && npm install --no-audit --no-fund --loglevel=error && node node_modules/playwright-core/cli.js install chromium-headless-shell >/dev/null )
+      - uses: actions/cache@v4
+        with:
+          path: kit/cine3d/opus3d/assets
+          key: opus3d-assets-${{ env.KIT_SHA }}
+      - name: Kit assets (CC0 textures, OFL fonts)
+        run: sh kit/cine3d/opus3d/tools/fetch_assets.sh
+      - uses: actions/download-artifact@v4
+        with: {name: tq3d-film, path: film}
+      - name: Render shots ${{ matrix.group.ids }}
+        env:
+          LEMO_ANGLE: swiftshader
+          STYLE: ${{ needs.script.outputs.style }}
+        run: |
+          set -euo pipefail
+          cp "$FS/index.html" "$FS/scene.js" film/
+          ln -sfn "$PWD/kit/cine3d/opus3d" film/_kit
+          LIB=$PWD/lemo bash "$FS/render3d.sh" film shots "${{ matrix.group.ids }}" 1920x1080 3 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: "tq3d-shots-${{ matrix.group.g }}", path: shots/, retention-days: 3, overwrite: true}
+
+  finish:
+    needs: [script, music, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v4
+        with: {name: tq3d-film, path: film}
+      - uses: actions/download-artifact@v4
+        with: {name: tq3d-music, path: music}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "tq3d-shots-*", path: shots, merge-multiple: true}
+      - name: Sound, master and QA
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install --quiet numpy scipy soundfile
+          python3 -I "$FS/mix3d.py" film mix.wav --music music/bed.wav
+          RC=0; bash "$FS/finish3d.sh" film shots mix.wav out || RC=$?
+          cp film/script.json film/usage.json music/bed.wav.json out/ 2>/dev/null || true
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          q = json.load(open("out/qa.json")); s = json.load(open("film/script.json")); u = json.load(open("film/usage.json"))
+          print(f"### {s['title']}\n\nQA **{q['result']}** · Claude API ≈ {u['est_cost_usd']} USD\n")
+          for c in q["checks"]: print(f"- {'✅' if c['ok'] else '❌'} {c['name']}: {c['value']}")
+          PY
+          exit $RC
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: tq3d-out, path: out/, retention-days: 3, overwrite: true}
