@@ -44,14 +44,15 @@ description: Director and production manager for Vietnamese YouTube films made o
 6. **Assemble**: `scripts/assemble.sh parts.txt narration.wav narration.srt out.mp4 [music.wav] [-20] [sfx.wav]` →
    −14 LUFS, music ducked under the voice and running to the end of the picture, sound effects on top (not
    ducked), soft subtitles. Thumbnail from a key frame.
-7. **QA gate** (all must pass before upload): duration as planned ±5 %, no black or frozen stretch > 2 s unless
+7. **QA gate** (all must pass before upload; `python3 -I scripts/qa_film.py film.mp4 --expect <seconds> --tail <end card s>`
+   checks the measurable ones and writes `film.qa.json`): duration as planned ±5 %, no black or frozen stretch > 2 s unless
    intended, voice QA PASS, −14 ±1 LUFS and peak ≤ −1 dBFS, subtitles in sync, no misspelt Vietnamese on screen,
    credits line for models and music (each skill's NOTICE), YouTube "altered or synthetic content" box when a
    realistic scene is generated.
 8. Commit the checkpoint, the scripts and the small files (not the large media) to the project's private repo.
 
 ## CPU budget (measured on 4 cores, AVX-512 VNNI, 16 GB RAM, no GPU)
-See `BENCHMARKS.md`. Rules of thumb: voice ≈ 0.6–0.9× real time; Manim ≈ 0.7× real time at 1080p30; one generated
+See `BENCHMARKS.md` (every tool, and a plan for a 10-minute episode). Rules of thumb: voice ≈ 0.6–0.9× real time; Manim ≈ 0.7× real time at 1080p30; one generated
 image ≈ 12 min at 1024x576 and ≈ 14–15 min at 768x432 with a 512-px reference (the reference costs as much as the
 extra pixels); plan pictures for a 10-minute episode as an overnight queue, or reuse a few images with camera moves.
 
@@ -68,5 +69,7 @@ extra pixels); plan pictures for a 10-minute episode as an overnight queue, or r
 ## Helpers
 - `scripts/kenburns.sh img.png 6 out.mp4 in|out|left|right` — a still as a slow camera move.
 - `scripts/assemble.sh` — join parts, mix voice + ducked music + effects, master, subtitle.
+- `scripts/qa_film.py` — the automatic QA gate: duration, streams, −14 LUFS, true peak, black, frozen picture,
+  silence, soft subtitles; exit 0 only when all pass.
 - `scripts/sfx_synth.sh`, `scripts/sfx_track.py` — effect kit and effect stem.
 - `scripts/checkpoint.py` — episode checkpoint (refuses anything that looks like a credential).

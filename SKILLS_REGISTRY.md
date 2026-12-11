@@ -15,7 +15,7 @@ Cập nhật: 2026-12-11. Trạng thái đầy đủ, giấy phép và benchmark
 |---|---|---|---|---|
 | `film-studio` | Làm phim, phim nhiều tập 8–30 phút, chọn style/công cụ | Điều phối các skill dưới, checkpoint, QA | Mã riêng; mẫu DirectorSKILL (MIT) | PASS |
 | `vieneu-tts` | Giọng đọc tiếng Việt, nhiều nhân vật, SRT, mix nhạc có ducking | VieNeu-TTS v3 Turbo (vieneu 3.8.7), CPU | Apache-2.0 | PASS |
-| `sdcpp-image` | Ảnh minh hoạ, nhân vật nhất quán, manga/comic, thay Codex cho Lemo | stable-diffusion.cpp master-1221-9e2415c + FLUX.2 [klein] 4B Q8_0 | MIT + Apache-2.0 | @SD_STATUS@ |
+| `sdcpp-image` | Ảnh minh hoạ, nhân vật nhất quán, manga/comic, thay Codex cho Lemo | stable-diffusion.cpp master-1221-9e2415c + FLUX.2 [klein] 4B Q8_0 | MIT + Apache-2.0 | PASS |
 | `acestep-music` | Nhạc nền không lời theo mô tả, đúng độ dài | acestep.cpp 973517b + ACE-Step 1.5 turbo | MIT | @AS_STATUS@ |
 | `manim-science` | Khoa học, công thức, đồ thị, vật lý | Manim Community 0.22.1 + Typst | MIT | PASS |
 | `hyperframes-kinetic` | Video chữ động, Shorts 9:16, listicle, tiêu đề | HyperFrames CLI 0.10.33 + GSAP 3.15.0 + Inter | Apache-2.0, GSAP Standard (miễn phí), OFL | @HF_STATUS@ |

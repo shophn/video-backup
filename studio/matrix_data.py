@@ -65,8 +65,8 @@ t("T2-13", "2", "Dựng/hoạt hình", "FFmpeg", "https://github.com/FFmpeg/FFmp
 t("T2-14", "2", "Hình ảnh", "ComfyUI", "https://github.com/Comfy-Org/ComfyUI", "c21722a (v0.48.0)", "GPL-3.0", "Có",
   "SKIP", "SKIP", "-", "-", "CPU quá chậm, trọng số bf16 vượt RAM, 57 node API trả phí, custom node chạy mã tuỳ ý")
 t("T2-15", "2", "Hình ảnh", "stable-diffusion.cpp", "https://github.com/leejet/stable-diffusion.cpp",
-  "master-1221-9e2415c", "MIT", "Có", "INSTALL", "@SD_STATUS@", "skill sdcpp-image + FLUX.2 [klein] 4B Q8_0",
-  "@SD_TEST@", "Thay thế Codex cho Lemo (cùng tham số, mã thoát)")
+  "master-1221-9e2415c", "MIT", "Có", "INSTALL", "PASS", "skill sdcpp-image + FLUX.2 [klein] 4B Q8_0",
+  "Character sheet + 3 cảnh 768×432 giữ đúng nhân vật Tí; 740–916 s mỗi ảnh, RAM ~5,1 GB; dùng trong pilot 57 s", "Thay thế Codex cho Lemo (cùng tham số, mã thoát)")
 t("T2-16", "2", "Giọng đọc", "VieNeu-TTS", "https://github.com/pnnbao97/VieNeu-TTS", "vieneu 3.8.7, v3 Turbo",
   "Apache-2.0", "Có", "INSTALL", "PASS", "skill vieneu-tts", "Nhiều mẫu 30–63 s, QA PASS; RTF ≈ 0,6 (int8)",
   "Không dùng giọng v2 (CC BY-NC)")
@@ -131,7 +131,7 @@ SK = [
  dict(skill="vieneu-tts", kind="Giọng đọc", source="repo skills/vieneu-tts; vieneu 3.8.7, v3 Turbo",
       engine="install.sh (venv ~3 GB)", size="~3 GB / 1 GB", status="PASS", use="Giọng tiếng Việt, SRT, timeline, QA, mix nhạc", hook="Có"),
  dict(skill="sdcpp-image", kind="Hình ảnh", source="repo skills/sdcpp-image; sd.cpp master-1221-9e2415c",
-      engine="install.sh (build + 8,7 GB model, SHA-256)", size="8,7 GB / ~5 GB", status="@SD_STATUS@",
+      engine="install.sh (build + 8,7 GB model, SHA-256)", size="8,7 GB / ~5 GB", status="PASS",
       use="Nhân vật nhất quán, cảnh, manga/comic, thay Codex cho Lemo", hook="Có"),
  dict(skill="acestep-music", kind="Âm nhạc", source="repo skills/acestep-music; acestep.cpp 973517b",
       engine="install.sh (build + 4,4 GB model, SHA-256)", size="4,4 GB", status="@AS_STATUS@",
@@ -168,6 +168,17 @@ BM = [
       evidence="sd/out/bench1.json"),
  dict(tool="sdcpp-image", job="Cảnh 768×432 + tham chiếu 512 (sc01, máy đang bận)", out_s=None, wall_s=916.05, cpu=304, ram_mb=5111,
       evidence="sd/out/bench_sc01.json"),
+ dict(tool="sdcpp-image", job="Cảnh 768×432 + tham chiếu 512 (sc02, 2 giọng đọc chạy song song)", out_s=None, wall_s=843.21, cpu=349, ram_mb=5112,
+      evidence="sd/out/bench_sc02.json"),
+ dict(tool="sdcpp-image", job="Cảnh 768×432 + tham chiếu 512 (sc03, máy gần rảnh)", out_s=None, wall_s=851.34, cpu=321, ram_mb=5117,
+      evidence="sd/out/bench_sc03.json"),
+ @BM_FLASH@
+ dict(tool="vieneu-tts", job="Pilot 'Tí và Văn Miếu' 2 giọng, 14 câu, QA ASR", out_s=54.037, wall_s=345.26, cpu=None, ram_mb=None,
+      evidence="pilot/voice/qa_report.md (máy đang tạo ảnh song song)"),
+ dict(tool="film-studio kenburns", job="6 đoạn chuyển động máy quay 1280×720 (nice 19)", out_s=57.0, wall_s=124.14, cpu=None, ram_mb=None,
+      evidence="pilot/parts"),
+ @BM_MUSIC@
+ @BM_HF@
 ]
 
 LEG = {"PASS": "Đã cài và chạy thử thực tế đạt", "FAIL": "Chạy thử nhưng không đạt chất lượng sản xuất",
