@@ -146,7 +146,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for d in results/*/; do [ -f "$d/result.json" ] && python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(f\"- {r['key']}: **{r['status']}** {r.get('failed_at') or ''} {r.get('title') or ''} | QA {r.get('qa')} | {r.get('total_s')} s | {r.get('artifact') or ''}\")" "$d/result.json"; done | tee -a "$GITHUB_STEP_SUMMARY"
+          for d in results/*/; do [ -f "$d/result.json" ] || continue; python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(f\"- {r['key']}: **{r['status']}** {r.get('failed_at') or ''} {r.get('title') or ''} | QA {r.get('qa')} | {r.get('total_s')} s | {r.get('artifact') or ''}\")" "$d/result.json"; done | tee -a "$GITHUB_STEP_SUMMARY"
           for i in 1 2 3 4 5; do
             git fetch -q origin "$BRANCH" && git reset -q --hard "origin/$BRANCH"
             python3 -I "$FS/film_queue.py" record "$QUEUE" results "$OUT_DIR"
