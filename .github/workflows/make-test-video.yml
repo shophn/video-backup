@@ -1,0 +1,116 @@
+name: Make 10s test video
+
+# Khôi phục video-youtube từ bản sao lưu trong repo này, cho Claude (Anthropic API) viết kịch bản
+# ~10 giây rồi dựng thành video Shorts (9:16). Kết quả được commit vào test-video/ trên chính nhánh này.
+on:
+  push:
+    branches: [claude/festive-tesla-65mj4b]
+    paths: [.github/workflows/make-test-video.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      BRIEF: "Giới thiệu thật ngắn về Hồ Hoàn Kiếm ở trung tâm Hà Nội, giọng thân thiện."
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore video-youtube from the backup bundles
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP"
+          cat backup/video-youtube.bundle.part-* > "$T/video-youtube.bundle"
+          cat backup/latest/video-youtube-update.bundle.part-* > "$T/video-youtube-update.bundle"
+          (cd "$T" && sha256sum -c "$GITHUB_WORKSPACE/backup/video-youtube.bundle.sha256" \
+                   && sha256sum -c "$GITHUB_WORKSPACE/backup/latest/video-youtube-update.bundle.sha256")
+          git clone -q --mirror "$T/video-youtube.bundle" "$T/vy.git"
+          git -C "$T/vy.git" fetch -q "$T/video-youtube-update.bundle" '+refs/heads/*:refs/heads/*'
+          git clone -q -b main "$T/vy.git" "$T/vy"
+          echo "VY=$T/vy" >> "$GITHUB_ENV"
+          echo "::notice title=Restore::video-youtube main @ $(git -C "$T/vy" rev-parse --short HEAD)"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg, fonts, Python packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-core >/dev/null
+          pip install -q -r "$VY/requirements.txt"
+
+      - name: Claude writes a 10s script, then render
+        run: |
+          set -o pipefail
+          cd "$VY"
+          cat > "$RUNNER_TEMP/make10s.py" <<'EOF'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, os.getcwd())
+          import ytstudio.writer as w
+
+          # Chỉ cho lần test này: kịch bản ~10 giây thay cho Shorts 35-55 giây.
+          w._length_guide = lambda fmt, minutes, lang: (
+              "Format: YouTube Shorts (vertical). THIS IS A 10-SECOND TEST VIDEO: write exactly 2 scenes. "
+              "The total spoken narration must take about 8 seconds: about 22-28 Vietnamese words in total, "
+              "one short sentence per scene. Set chapter to false and label to an empty string in both scenes.")
+
+          from ytstudio.__main__ import render_jobs
+          from ytstudio.config import load_channel
+          from ytstudio.tasks import validate, write_scripts
+
+          task = validate({"channel": "demo-vi", "brief": os.environ["BRIEF"], "count": 1,
+                           "format": "short", "render": True})
+          paths, usage = write_scripts(task, f"test10s-{os.environ['GITHUB_RUN_ID']}")
+          print("USAGE", json.dumps(usage))
+          ch = load_channel("demo-vi")
+          jobs = []
+          for p in paths:
+              s = json.loads(p.read_text(encoding="utf-8"))
+              s["outro"] = False  # bỏ đoạn "Đăng ký kênh" để giữ ~10 giây
+              p.write_text(json.dumps(s, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+              jobs.append((p, s))
+          res = render_jobs(ch, jobs, None, Path("output"), "medium")
+          Path(os.environ["RUNNER_TEMP"], "result.json").write_text(
+              json.dumps({"usage": usage, "results": res, "scripts": [str(p) for p in paths]}, ensure_ascii=False))
+          sys.exit(0 if res and all(r["ok"] for r in res) else 1)
+          EOF
+          python "$RUNNER_TEMP/make10s.py" 2>&1 | tee "$RUNNER_TEMP/run.log"
+          rc=$?
+          if [ $rc != 0 ]; then
+            msg=$(tail -n 40 "$RUNNER_TEMP/run.log" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\r/%0D/g;s/\n/%0A/g')
+            echo "::error title=Make video failed::$msg"
+            exit 1
+          fi
+
+      - name: Commit the video to test-video/
+        run: |
+          set -euo pipefail
+          r="$RUNNER_TEMP/result.json"
+          vid=$(jq -r '.results[0].id' "$r")
+          src="$VY/output/demo-vi/$vid/short"
+          rm -rf test-video && mkdir -p test-video
+          cp "$src"/* test-video/
+          cp "$(jq -r '.scripts[0]' "$r")" test-video/script.json
+          jq '{usage, results}' "$r" > test-video/run.json
+          dur=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 test-video/video.mp4)
+          size=$(stat -c %s test-video/video.mp4)
+          echo "::notice title=Video::id=$vid duration=${dur}s size=${size}B"
+          echo "::notice title=Claude::$(jq -c '.usage' "$r")"
+          echo "::notice title=Narration::$(jq -r '[.scenes[].narration] | join(" | ")' test-video/script.json | tr '\n' ' ')"
+          git config user.name "ytstudio-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test-video
+          git commit -q -m "Test video (10s) from run ${GITHUB_RUN_ID}"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
